@@ -57,6 +57,7 @@ namespace OnionMedia.Avalonia
                     UseDBusFilePicker = false //disables Portal filepickers from FreeDesktop
                 });
 #elif MAC
+                .With(new AvaloniaNativePlatformOptions { OverlayPopups = true })
                 .With(new global::Avalonia.Media.FontManagerOptions { DefaultFamilyName = "Helvetica Neue" });
 #endif
 

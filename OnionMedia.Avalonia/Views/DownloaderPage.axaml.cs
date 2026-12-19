@@ -29,10 +29,6 @@ public sealed partial class DownloaderPage : UserControl, INotifyPropertyChanged
     {
         InitializeComponent();
         DataContext = App.DefaultServiceProvider.GetService<YouTubeDownloaderViewModel>();
-#if MAC
-        Helpers.MacTeachingTip.ReplaceWithFlyout(this.FindControl<FATeachingTip>("videoNotFoundTip")!, this.FindControl<Control>("videolink")!,
-            ViewModel!, nameof(YouTubeDownloaderViewModel.VideoNotFound), () => ViewModel!.VideoNotFound);
-#endif
         ((YouTubeDownloaderViewModel)DataContext).PropertyChanged += (o, e) =>
         {
             if (DataContext is not YouTubeDownloaderViewModel vm) return;

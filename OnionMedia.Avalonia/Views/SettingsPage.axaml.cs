@@ -24,10 +24,6 @@ public sealed partial class SettingsPage : UserControl, INotifyPropertyChanged
     {
         InitializeComponent();
         DataContext = App.DefaultServiceProvider.GetService<SettingsViewModel>();
-#if MAC
-        Helpers.MacTeachingTip.ReplaceWithFlyout(this.FindControl<FATeachingTip>("forbiddenCharsTip")!, this.FindControl<Control>("filenameSuffix")!,
-            (SettingsViewModel)DataContext, nameof(SettingsViewModel.InvalidFilename), () => ((SettingsViewModel)DataContext).InvalidFilename);
-#endif
     }
 
     public bool SmallWindowStyle { get; set; }

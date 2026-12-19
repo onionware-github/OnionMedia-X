@@ -38,6 +38,10 @@
     <Style Selector="Button.AccentButtonStyle /template/ ContentPresenter#PART_ContentPresenter">
         <Setter Property="CornerRadius" Value="6"/>
     </Style>
+    <!-- The global button padding would squeeze the glyph of the small close button -->
+    <Style Selector="ui|FATeachingTip /template/ Button#AlternateCloseButton">
+        <Setter Property="Padding" Value="0"/>
+    </Style>
     <Style Selector="ui|FAContentDialog /template/ Button">
         <Setter Property="MinHeight" Value="32"/>
     </Style>
