@@ -2,6 +2,7 @@ using System;
 using System.ComponentModel;
 using System.Diagnostics;
 using System.Drawing;
+using System.Linq;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.ApplicationLifetimes;
@@ -27,6 +28,8 @@ namespace OnionMedia.Avalonia
         public static readonly SoftwareVersion Version = new(2, 0, 0, 2);
 
         internal static readonly ServiceProvider DefaultServiceProvider = new();
+
+        private FluentAvaloniaTheme FluentTheme => Styles.OfType<FluentAvaloniaTheme>().First();
 
         public override void Initialize()
         {
@@ -83,7 +86,7 @@ namespace OnionMedia.Avalonia
                 try
                 {
                     var color = ColorTranslator.FromHtml(AppSettings.Instance.CustomAccentColorHex);
-                    AvaloniaLocator.Current.GetService<FluentAvaloniaTheme>().CustomAccentColor = Color.FromArgb(color.A, color.R, color.G, color.B);
+                    FluentTheme.CustomAccentColor = Color.FromArgb(color.A, color.R, color.G, color.B);
                 }
                 catch (Exception exception)
                 {
@@ -91,7 +94,7 @@ namespace OnionMedia.Avalonia
                 }
                 return;
             }
-            AvaloniaLocator.Current.GetService<FluentAvaloniaTheme>().CustomAccentColor = null;
+            FluentTheme.CustomAccentColor = null;
         }
 
         private void AccentColorChanged()
@@ -100,7 +103,7 @@ namespace OnionMedia.Avalonia
             try
             {
                 var color = ColorTranslator.FromHtml(AppSettings.Instance.CustomAccentColorHex);
-                AvaloniaLocator.Current.GetService<FluentAvaloniaTheme>().CustomAccentColor =
+                FluentTheme.CustomAccentColor =
                     Color.FromArgb(color.A, color.R, color.G, color.B);
             }
             catch (Exception exception)

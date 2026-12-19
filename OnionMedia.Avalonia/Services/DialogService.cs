@@ -106,7 +106,7 @@ namespace OnionMedia.Services
             if (dialogTextOptions == null)
                 throw new ArgumentNullException(nameof(dialogTextOptions));
 
-            ContentDialog dlg = new()
+            FAContentDialog dlg = new()
             {
                 Title = dialogTextOptions.Title,
                 Content = new ScrollViewer()
@@ -125,7 +125,7 @@ namespace OnionMedia.Services
 
         public async Task ShowInfoDialogAsync(string title, string content, string closeButtonText)
         {
-            await new ContentDialog()
+            await new FAContentDialog
             {
                 Title = title,
                 CloseButtonText = closeButtonText,
@@ -144,7 +144,7 @@ namespace OnionMedia.Services
         public async Task<bool?> ShowInteractionDialogAsync(string title, string content, string yesButtonText,
             string noButtonText, string cancelButtonText)
         {
-            ContentDialog dlg = new()
+            FAContentDialog dlg = new()
             {
                 Title = title,
                 PrimaryButtonText = yesButtonText,
@@ -213,11 +213,11 @@ namespace OnionMedia.Services
             nint hToken = 0);
 #endif
 
-        private static bool? ContentDialogResultToBool(ContentDialogResult result) => result switch
+        private static bool? ContentDialogResultToBool(FAContentDialogResult result) => result switch
         {
-            ContentDialogResult.None => null,
-            ContentDialogResult.Primary => true,
-            ContentDialogResult.Secondary => false,
+            FAContentDialogResult.None => null,
+            FAContentDialogResult.Primary => true,
+            FAContentDialogResult.Secondary => false,
             _ => throw new NotImplementedException()
         };
     }

@@ -42,18 +42,18 @@ public partial class MediaPage : UserControl, INotifyPropertyChanged
         };
     }
 
-    protected override void OnLoaded()
+    protected override void OnLoaded(RoutedEventArgs e)
     {
-        base.OnLoaded();
+        base.OnLoaded(e);
         if (Application.Current.ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
             desktop.MainWindow.SizeChanged += UpdateSizeStyle;
-        this.FindControl<NumberBox>("audioBitrateBox").NumberFormatter = NumberboxBitrateFormatter;
-        this.FindControl<NumberBox>("videoBitrateBox").NumberFormatter = NumberboxBitrateFormatter;
+        this.FindControl<FANumberBox>("audioBitrateBox").NumberFormatter = NumberboxBitrateFormatter;
+        this.FindControl<FANumberBox>("videoBitrateBox").NumberFormatter = NumberboxBitrateFormatter;
     }
 
-    protected override void OnUnloaded()
+    protected override void OnUnloaded(RoutedEventArgs e)
     {
-        base.OnUnloaded();
+        base.OnUnloaded(e);
         if (Application.Current.ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
             desktop.MainWindow.SizeChanged -= UpdateSizeStyle;
     }

@@ -51,9 +51,9 @@ public sealed partial class DownloaderPage : UserControl, INotifyPropertyChanged
     }
 
     private bool eventsHooked;
-    protected override void OnLoaded()
+    protected override void OnLoaded(RoutedEventArgs e)
     {
-        base.OnLoaded();
+        base.OnLoaded(e);
         if (Application.Current.ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
             desktop.MainWindow.SizeChanged += UpdateSizeStyle;
 
@@ -74,9 +74,9 @@ public sealed partial class DownloaderPage : UserControl, INotifyPropertyChanged
         this.FindControl<TextBox>(nameof(videolink))?.Focus();
     }
 
-    protected override void OnUnloaded()
+    protected override void OnUnloaded(RoutedEventArgs e)
     {
-        base.OnUnloaded();
+        base.OnUnloaded(e);
         if (Application.Current.ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
             desktop.MainWindow.SizeChanged -= UpdateSizeStyle;
     }

@@ -26,7 +26,7 @@ namespace OnionMedia.Services
         public async Task<IEnumerable<IVideo>> ShowPlaylistSelectorDialogAsync(IEnumerable<IVideo> videosFromPlaylist)
         {
             PlaylistSelectorDialog dlg = new(videosFromPlaylist);
-            if (await dlg.ShowAsync() != ContentDialogResult.Primary) return Array.Empty<IVideo>();
+            if (await dlg.ShowAsync() != FAContentDialogResult.Primary) return Array.Empty<IVideo>();
             return ((PlaylistSelectorViewModel)dlg.DataContext).Videos.Where(v => v.IsSelected);
         }
     }

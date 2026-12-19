@@ -11,9 +11,9 @@ using YoutubeExplode.Videos;
 
 namespace OnionMedia.Avalonia.Views.Dialogs;
 
-public partial class PlaylistSelectorDialog : ContentDialog, IStyleable
+public partial class PlaylistSelectorDialog : FAContentDialog
 {
-    Type IStyleable.StyleKey => typeof(ContentDialog);
+    protected override Type StyleKeyOverride => typeof(FAContentDialog);
     
     /// <summary> FOR AVALONIA XAML ONLY, DO NOT USE MANUALLY!</summary>
     public PlaylistSelectorDialog() {}

@@ -9,7 +9,7 @@
              xmlns:c="clr-namespace:OnionMedia.Core;assembly=OnionMedia.Core"
              xmlns:userControls="clr-namespace:OnionMedia.Avalonia.UserControls"
              xmlns:io="clr-namespace:System.IO;assembly=System.Runtime"
-             xmlns:ui="clr-namespace:FluentAvalonia.UI.Controls;assembly=FluentAvalonia.ProgressRing"
+             xmlns:ui="clr-namespace:FluentAvalonia.UI.Controls;assembly=FluentAvalonia"
              xmlns:enums="clr-namespace:OnionMedia.Core.Enums;assembly=OnionMedia.Core"
              mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
              x:Class="OnionMedia.Avalonia.Views.MediaPage"
@@ -101,10 +101,10 @@
                                 IsEnabled="{Binding !AddingFiles}"
                                 IsVisible="{Binding !StartConversionCommand.IsRunning}">
                             <Grid>
-                                <ui:ProgressRing IsIndeterminate="True" IsVisible="{Binding AddingFiles}" HorizontalAlignment="Center"
+                                <ui:FAProgressRing IsIndeterminate="True" IsVisible="{Binding AddingFiles}" HorizontalAlignment="Center"
                                                  VerticalAlignment="Center" />
                                 <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
-                                    <controls:SymbolIcon Symbol="Add" />
+                                    <controls:FASymbolIcon Symbol="Add" />
                                     <TextBlock Text="{res:Resource MediaPage/addBtn.Text}" />
                                 </StackPanel>
                             </Grid>
@@ -113,7 +113,7 @@
                                      CommandParameter="{Binding #mediaList.SelectedItem}"
                                      VerticalAlignment="Stretch">
                             <StackPanel>
-                                <controls:SymbolIcon Symbol="Remove" />
+                                <controls:FASymbolIcon Symbol="Remove" />
                                 <TextBlock Text="{res:Resource MediaPage/removeBtn.Text}" />
                             </StackPanel>
                             <SplitButton.Flyout>
@@ -121,7 +121,7 @@
                                     <Button Margin="-10" Click="RemoveAllFlyoutButton_Click"
                                             IsEnabled="{Binding !FilesAreEmpty}">
                                         <StackPanel Orientation="Horizontal" Spacing="5">
-                                            <controls:SymbolIcon Symbol="Cancel" />
+                                            <controls:FASymbolIcon Symbol="Cancel" />
                                             <TextBlock Text="{res:Resource Resources/removeAll.Text}" />
                                         </StackPanel>
                                     </Button>
@@ -153,9 +153,9 @@
                                             <ColumnDefinition Width="auto" />
                                         </Grid.ColumnDefinitions>
 
-                                        <controls:SymbolIcon Symbol="Video"
+                                        <controls:FASymbolIcon Symbol="Video"
                                                              IsVisible="{Binding !AudioOnly, Mode=OneTime}" />
-                                        <controls:SymbolIcon Symbol="Audio"
+                                        <controls:FASymbolIcon Symbol="Audio"
                                                              IsVisible="{Binding AudioOnly, Mode=OneTime}" />
                                         <TextBlock Grid.Column="1" Text="{Binding Title}"
                                                    TextTrimming="CharacterEllipsis"
@@ -169,17 +169,17 @@
                                                           IsChecked="{Binding UseCustomOptions}"
                                                           Click="ToggleButton_Click"
                                                           IsVisible="{Binding !ConversionState, Converter={StaticResource EqualityConverter}, ConverterParameter={x:Static enums:FFmpegConversionState.Converting}}">
-                                                <controls:SymbolIcon Symbol="Setting" />
+                                                <controls:FASymbolIcon Symbol="Setting" />
                                             </ToggleButton>
-                                            <ui:ProgressRing Margin="5" Width="40" Height="40"
+                                            <ui:FAProgressRing Margin="5" Width="40" Height="40"
                                                              Value="{Binding ConversionProgress}"
                                                              IsIndeterminate="{Binding UnknownConversionProgress}"
                                                              IsVisible="{Binding ConversionState, Converter={StaticResource EqualityConverter}, ConverterParameter={x:Static enums:FFmpegConversionState.Converting}}" />
-                                            <ui:ProgressRing Margin="5" Width="40" Height="40" IsIndeterminate="True"
+                                            <ui:FAProgressRing Margin="5" Width="40" Height="40" IsIndeterminate="True"
                                                              IsVisible="{Binding ConversionState, Converter={StaticResource EqualityConverter}, ConverterParameter={x:Static enums:FFmpegConversionState.Moving}}" />
-                                            <controls:SymbolIcon Symbol="Accept"
+                                            <controls:FASymbolIcon Symbol="Accept"
                                                                  IsVisible="{Binding ConversionState, Converter={StaticResource EqualityConverter}, ConverterParameter={x:Static enums:FFmpegConversionState.Done}}" />
-                                            <controls:SymbolIcon Symbol="Cancel"
+                                            <controls:FASymbolIcon Symbol="Cancel"
                                                                  IsVisible="{Binding ConversionState, Converter={StaticResource EqualityConverter}, ConverterParameter={x:Static enums:FFmpegConversionState.Failed}}" />
                                         </StackPanel>
                                     </Grid>
@@ -221,15 +221,15 @@
                                 <WrapPanel Orientation="Horizontal"
                                            VerticalAlignment="Bottom">
                                     <Button Command="{Binding AddConversionPresetCommand}" Height="{Binding #conversionPresets.Bounds.Height}" VerticalAlignment="Bottom">
-                                        <controls:SymbolIcon Symbol="Add" />
+                                        <controls:FASymbolIcon Symbol="Add" />
                                     </Button>
                                     <Button Command="{Binding EditConversionPresetCommand}" Margin="5,0" Height="{Binding #conversionPresets.Bounds.Height}" VerticalAlignment="Bottom"
                                             CommandParameter="{Binding #conversionPresets.SelectedItem}">
-                                        <controls:SymbolIcon Symbol="Edit" />
+                                        <controls:FASymbolIcon Symbol="Edit" />
                                     </Button>
                                     <Button Command="{Binding DeleteConversionPresetCommand}" Height="{Binding #conversionPresets.Bounds.Height}" VerticalAlignment="Bottom"
                                             CommandParameter="{Binding #conversionPresets.SelectedItem}">
-                                        <controls:SymbolIcon Symbol="Delete" />
+                                        <controls:FASymbolIcon Symbol="Delete" />
                                     </Button>
                                 </WrapPanel>
                                 <WrapPanel Orientation="Horizontal"
@@ -320,7 +320,7 @@
                                         </StackPanel>
                                         <DropDownButton IsEnabled="{Binding VideoEnabled}" Margin="5,0">
                                             <DropDownButton.Content>
-                                                <controls:SymbolIcon Symbol="More" />
+                                                <controls:FASymbolIcon Symbol="More" />
                                             </DropDownButton.Content>
                                             <DropDownButton.Flyout>
                                                 <Flyout Placement="Right">
@@ -341,14 +341,14 @@
 
                                     <!-- FPS -->
                                     <StackPanel Orientation="Horizontal" Spacing="5">
-                                        <controls:NumberBox Header="{res:Resource MediaPage/fps.Header}"
+                                        <controls:FANumberBox Header="{res:Resource MediaPage/fps.Header}"
                                                             PlaceholderText="{Binding SelectedItem.MediaInfo.PrimaryVideoStream.FrameRate}"
                                                             Value="{Binding SelectedItem.FPS, Mode=TwoWay}"
                                                             IsEnabled="{Binding VideoEnabled}" MaxWidth="150" />
                                         <DropDownButton VerticalAlignment="Bottom"
                                                         IsEnabled="{Binding VideoEnabled}">
                                             <DropDownButton.Content>
-                                                <controls:SymbolIcon Symbol="More" />
+                                                <controls:FASymbolIcon Symbol="More" />
                                             </DropDownButton.Content>
                                             <DropDownButton.Flyout>
                                                 <Flyout Placement="Right">
@@ -374,11 +374,11 @@
                                               IsEnabled="{Binding VideoEnabled}" />
                                     <StackPanel Orientation="Horizontal" Spacing="10"
                                                 IsVisible="{Binding !#keepAspectRatio.IsChecked}">
-                                        <controls:NumberBox
+                                        <controls:FANumberBox
                                             Value="{Binding SelectedItem.AspectRatioWidth, Mode=TwoWay}"
                                             IsEnabled="{Binding VideoEnabled}" />
                                         <TextBlock Text=":" VerticalAlignment="Center" />
-                                        <controls:NumberBox
+                                        <controls:FANumberBox
                                             Value="{Binding SelectedItem.AspectRatioHeight, Mode=TwoWay}"
                                             IsEnabled="{Binding VideoEnabled}" />
                                     </StackPanel>
@@ -389,7 +389,7 @@
                                 IsVisible="{Binding ItemSelected}">
                                 <StackPanel Orientation="Horizontal" Spacing="5"
                                             IsVisible="{Binding SelectedItem.AudioStreamAvailable}">
-                                    <controls:NumberBox Header="{res:Resource MediaPage/audioVolume.Header}"
+                                    <controls:FANumberBox Header="{res:Resource MediaPage/audioVolume.Header}"
                                                         IsEnabled="{Binding SelectedConversionPreset.AudioAvailable}"
                                                         Value="{Binding SelectedItem.AudioVolumeInPercent, Mode=TwoWay}"
                                                         Minimum="0"
@@ -420,7 +420,7 @@
                                     <StackPanel Orientation="Horizontal" Spacing="3" Margin="0,0,10,0"
                                                 IsVisible="{Binding SelectedItem.AudioStreamAvailable}">
                                         <!-- NumberFormatter="{Binding onionmedia:BitrateFormatter.Instance, Mode=OneTime}" -->
-                                        <controls:NumberBox x:Name="audioBitrateBox" Header="{res:Resource MediaPage/audiobitrate.Header}"
+                                        <controls:FANumberBox x:Name="audioBitrateBox" Header="{res:Resource MediaPage/audiobitrate.Header}"
                                                             PlaceholderText="{res:Resource MediaPage/audiobitrate.PlaceholderText}"
                                                             Minimum="0" Maximum="{x:Static x:Double.MaxValue}"
                                                             Value="{Binding SelectedItem.AudioBitrate, Mode=TwoWay, Converter={StaticResource BitToKilobitConverter}}"
@@ -451,7 +451,7 @@
                                     <StackPanel Orientation="Horizontal" Spacing="3"
                                                 IsVisible="{Binding SelectedItem.VideoStreamAvailable}">
                                         <!-- NumberFormatter="{Binding onionmedia:BitrateFormatter.Instance, Mode=OneTime}" -->
-                                        <controls:NumberBox x:Name="videoBitrateBox" Header="{res:Resource MediaPage/videobitrate.Header}"
+                                        <controls:FANumberBox x:Name="videoBitrateBox" Header="{res:Resource MediaPage/videobitrate.Header}"
                                                             PlaceholderText="{res:Resource MediaPage/videobitrate.PlaceholderText}"
                                                             Minimum="0" Maximum="{x:Static x:Double.MaxValue}"
                                                             Value="{Binding SelectedItem.VideoBitrate, Mode=TwoWay, Converter={StaticResource BitToKilobitConverter}}"
@@ -522,14 +522,14 @@
                             </StackPanel.Styles>
                         </StackPanel>
                     </ScrollViewer>
-                    <controls:TeachingTip Target="{Binding #editTagsBtn, Mode=OneTime}"
+                    <controls:FATeachingTip Target="{Binding #editTagsBtn, Mode=OneTime}"
                                           Subtitle="{res:Resource MediaPage/tagChanges.Subtitle}"
                                           Title="{res:Resource MediaPage/tagChanges.Title}"
                                           IsOpen="{Binding TagsEditedFlyoutIsOpen}">
-                        <controls:TeachingTip.IconSource>
-                            <controls:SymbolIconSource Symbol="Refresh" />
-                        </controls:TeachingTip.IconSource>
-                    </controls:TeachingTip>
+                        <controls:FATeachingTip.IconSource>
+                            <controls:FASymbolIconSource Symbol="Refresh" />
+                        </controls:FATeachingTip.IconSource>
+                    </controls:FATeachingTip>
                 </Grid>
             </Grid>
 
@@ -542,10 +542,10 @@
                             Margin="0,0,5,0"
                             VerticalAlignment="Stretch">
                         <Grid>
-                            <ui:ProgressRing IsIndeterminate="True" IsVisible="{Binding AddingFiles}" HorizontalAlignment="Center"
+                            <ui:FAProgressRing IsIndeterminate="True" IsVisible="{Binding AddingFiles}" HorizontalAlignment="Center"
                                              VerticalAlignment="Center" />
                             <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
-                                <controls:SymbolIcon Symbol="Add" />
+                                <controls:FASymbolIcon Symbol="Add" />
                                 <TextBlock Text="{res:Resource MediaPage/addBtn.Text}" />
                             </StackPanel>
                         </Grid>
@@ -555,7 +555,7 @@
                                  Margin="0,0,5,0"
                                  VerticalAlignment="Stretch">
                         <StackPanel>
-                            <controls:SymbolIcon Symbol="Remove" />
+                            <controls:FASymbolIcon Symbol="Remove" />
                             <TextBlock Text="{res:Resource MediaPage/removeBtn.Text}" />
                         </StackPanel>
                         <SplitButton.Flyout>
@@ -563,7 +563,7 @@
                                 <Button Margin="-10" Click="RemoveAllFlyoutButton_Click"
                                         IsEnabled="{Binding !FilesAreEmpty}">
                                     <StackPanel Orientation="Horizontal" Spacing="5">
-                                        <controls:SymbolIcon Symbol="Cancel" />
+                                        <controls:FASymbolIcon Symbol="Cancel" />
                                         <TextBlock Text="{res:Resource Resources/removeAll.Text}" />
                                     </StackPanel>
                                 </Button>
@@ -575,7 +575,7 @@
                             Margin="0,0,5,0"
                             VerticalAlignment="Stretch">
                         <StackPanel>
-                            <controls:SymbolIcon Symbol="Cancel" />
+                            <controls:FASymbolIcon Symbol="Cancel" />
                             <TextBlock Text="{res:Resource Resources/cancel.Text}" />
                         </StackPanel>
                     </Button>
@@ -586,9 +586,9 @@
                             Margin="0,0,5,0"
                             Classes="AccentButtonStyle">
                         <StackPanel>
-                            <controls:SymbolIcon Symbol="Play"
+                            <controls:FASymbolIcon Symbol="Play"
                                                  IsVisible="{Binding !StartConversionCommand.IsRunning}" />
-                            <ui:ProgressRing x:Name="btnProgressRing" IsIndeterminate="True"
+                            <ui:FAProgressRing x:Name="btnProgressRing" IsIndeterminate="True"
                                              IsVisible="{Binding StartConversionCommand.IsRunning}" />
                             <TextBlock Text="{res:Resource MediaPage/convertBtn.Text}"
                                        IsVisible="{Binding !StartConversionCommand.IsRunning}" />
@@ -607,9 +607,9 @@
                                         Spacing="3"
                                         IsVisible="{Binding !StartConversionCommand.IsRunning}">
                                 <TextBlock Text="{res:Resource MediaPage/convertBtn.Text}" />
-                                <controls:SymbolIcon Symbol="Play" />
+                                <controls:FASymbolIcon Symbol="Play" />
                             </StackPanel>
-                            <ui:ProgressRing IsIndeterminate="{Binding StartConversionCommand.IsRunning}" Width="20"
+                            <ui:FAProgressRing IsIndeterminate="{Binding StartConversionCommand.IsRunning}" Width="20"
                                              Height="20" />
                         </Grid>
                     </Button>

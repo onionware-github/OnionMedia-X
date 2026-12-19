@@ -3,7 +3,6 @@ using System;
 using System.Diagnostics;
 using System.IO;
 using System.Threading.Tasks;
-using Avalonia.ReactiveUI;
 using CommunityToolkit.Mvvm.DependencyInjection;
 using FFMpegCore;
 using OnionMedia.Core;
@@ -48,7 +47,7 @@ namespace OnionMedia.Avalonia
 #if WINDOWS
                 .With(new Win32PlatformOptions
                 {
-                    UseWindowsUIComposition = true
+                    CompositionMode = new[] { Win32CompositionMode.WinUIComposition, Win32CompositionMode.DirectComposition, Win32CompositionMode.RedirectionSurface }
                 })
 #elif LINUX
                 .SetupLinuxNotifications()
@@ -57,7 +56,7 @@ namespace OnionMedia.Avalonia
                     UseDBusFilePicker = false //disables Portal filepickers from FreeDesktop
                 })
 #endif
-                .UseReactiveUI();
+                ;
 
 
         static void RegisterWindowsToastNotifications()
@@ -113,10 +112,11 @@ namespace OnionMedia.Avalonia
 #if LINUX
     public static class AppBuilderLinuxNotificationExtension
     {
+        public static INotificationManager? NotificationManager { get; private set; }
+
         public static AppBuilder SetupLinuxNotifications(this AppBuilder builder)
         {
             INotificationManager manager;
-            var runtimeInfo = builder.RuntimePlatform.GetRuntimeInfo();
 
 
             var context = FreeDesktopApplicationContext.FromCurrentProcess();
@@ -133,7 +133,7 @@ namespace OnionMedia.Avalonia
                 }
             });
 
-            AvaloniaLocator.CurrentMutable.Bind<INotificationManager>().ToConstant(manager);
+            NotificationManager = manager;
 
             return builder;
         }

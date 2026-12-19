@@ -11,10 +11,7 @@ public class LostFocusUpdateBindingBehavior : Behavior<TextBox>
 {
     static LostFocusUpdateBindingBehavior()
     {
-        TextProperty.Changed.Subscribe(e =>
-        {
-            ((LostFocusUpdateBindingBehavior) e.Sender).OnBindingValueChanged();
-        });
+        TextProperty.Changed.AddClassHandler<LostFocusUpdateBindingBehavior>((behavior, _) => behavior.OnBindingValueChanged());
     }
         
 

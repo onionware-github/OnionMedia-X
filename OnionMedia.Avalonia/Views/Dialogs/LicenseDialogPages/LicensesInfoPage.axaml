@@ -25,9 +25,9 @@
                 <Run Text="{markup:Resource LicenseDialogs/licensetype.Text}"/>
                 <Run Text="{Binding LicenseType}"/>
             </TextBlock>
-            <controls:HyperlinkButton HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" NavigateUri="{Binding ProjectUrl}">
+            <HyperlinkButton HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" NavigateUri="{Binding ProjectUrl}">
                 <TextBlock Text="{markup:Resource LicenseDialogs/viewSource.Text}" FontWeight="SemiBold"/>
-            </controls:HyperlinkButton>
+            </HyperlinkButton>
             <TextBlock Text="{Binding #Control.LicenseText}" TextWrapping="Wrap"/>
         </StackPanel>
     </ScrollViewer>

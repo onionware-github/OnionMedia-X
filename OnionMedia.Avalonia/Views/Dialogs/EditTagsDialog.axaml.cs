@@ -9,9 +9,9 @@ using OnionMedia.Core.Models;
 
 namespace OnionMedia.Avalonia.Views.Dialogs;
 
-public partial class EditTagsDialog : ContentDialog, IStyleable
+public partial class EditTagsDialog : FAContentDialog
 {
-    Type IStyleable.StyleKey => typeof(ContentDialog);
+    protected override Type StyleKeyOverride => typeof(FAContentDialog);
     
     public EditTagsDialog()
     {

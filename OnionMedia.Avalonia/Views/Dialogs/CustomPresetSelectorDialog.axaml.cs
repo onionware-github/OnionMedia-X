@@ -4,15 +4,14 @@ using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Avalonia.Markup.Xaml;
 using Avalonia.Styling;
-using DynamicData;
 using FluentAvalonia.UI.Controls;
 using OnionMedia.Core.Models;
 
 namespace OnionMedia.Avalonia.Views.Dialogs;
 
-public sealed partial class CustomPresetSelectorDialog : ContentDialog, IStyleable
+public sealed partial class CustomPresetSelectorDialog : FAContentDialog
 {
-    Type IStyleable.StyleKey => typeof(ContentDialog);
+    protected override Type StyleKeyOverride => typeof(FAContentDialog);
 
     private void InitializeComponent()
     {

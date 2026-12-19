@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Linq;
@@ -20,7 +20,7 @@ sealed class ToastNotificationService : IToastNotificationService
 
     public ToastNotificationService()
     {
-        _notificationManager = AvaloniaLocator.Current.GetService<INotificationManager>();
+        _notificationManager = AppBuilderLinuxNotificationExtension.NotificationManager;
         if (_notificationManager is not null)
             _notificationManager.NotificationActivated += OnNotificationActivated;
     }
