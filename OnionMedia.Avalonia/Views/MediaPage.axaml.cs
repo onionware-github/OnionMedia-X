@@ -7,6 +7,8 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Controls.Primitives;
+using Avalonia.Input;
+using Avalonia.Platform.Storage;
 using Avalonia.Interactivity;
 using Avalonia.Markup.Xaml;
 using Avalonia.Threading;
@@ -61,6 +63,26 @@ public partial class MediaPage : UserControl, INotifyPropertyChanged
     private void InitializeComponent()
     {
         AvaloniaXamlLoader.Load(this);
+        var mediaList = this.FindControl<ListBox>("mediaList")!;
+        mediaList.AddHandler(DragDrop.DragOverEvent, MediaList_DragOver);
+        mediaList.AddHandler(DragDrop.DropEvent, MediaList_Drop);
+    }
+
+    private bool CanAcceptFiles => ViewModel is { AddFileCommand.IsRunning: false, StartConversionCommand.IsRunning: false };
+
+    private void MediaList_DragOver(object? sender, DragEventArgs e)
+    {
+        e.DragEffects = CanAcceptFiles && e.DataTransfer.Contains(DataFormat.File) ? DragDropEffects.Copy : DragDropEffects.None;
+        e.Handled = true;
+    }
+
+    private async void MediaList_Drop(object? sender, DragEventArgs e)
+    {
+        e.Handled = true;
+        if (!CanAcceptFiles) return;
+        var paths = e.DataTransfer.TryGetFiles()?.OfType<IStorageFile>().Select(f => f.TryGetLocalPath()).OfType<string>().ToArray();
+        if (paths is { Length: > 0 })
+            await ViewModel!.AddFilesAsync(paths);
     }
 
 #if MAC
