@@ -1,0 +1,20 @@
+<Directives xmlns="http://schemas.microsoft.com/netfx/2013/01/metadata">
+  <Application>
+    <!-- FFMpegCore deserializes the ffprobe output with reflection-based System.Text.Json, so its types must stay intact. -->
+    <Assembly Name="FFMpegCore" Dynamic="Required All" />
+    <!-- OptionSet enumerates its Option<T> fields via reflection to build the yt-dlp arguments. -->
+    <Assembly Name="YoutubeDLSharp" Dynamic="Required All" />
+    <Assembly Name="System.Private.CoreLib">
+      <Type Name="System.Collections.Generic.List`1[[FFMpegCore.FFProbeStream, FFMpegCore]]" Dynamic="Required All" />
+      <Type Name="System.Nullable`1[[System.Int32]]" Dynamic="Required All" />
+      <Type Name="System.Collections.Generic.Dictionary`2[[System.String],[System.String]]" Dynamic="Required All" />
+      <Type Name="System.Collections.Generic.Dictionary`2[[System.String],[System.Int32]]" Dynamic="Required All" />
+    </Assembly>
+    <!-- TagLib.File.Create instantiates the format-specific File classes via Activator. -->
+    <Assembly Name="TagLibSharp" Dynamic="Required All" />
+    <Assembly Name="System.Text.Json">
+      <Type Name="System.Text.Json.Serialization.Converters.DictionaryOfTKeyTValueConverter`3[[System.Collections.Generic.Dictionary`2[[System.String],[System.Int32]]],[System.String],[System.Int32]]" Dynamic="Required All" />
+      <Type Name="System.Text.Json.Serialization.Converters.DictionaryOfTKeyTValueConverter`3[[System.Collections.Generic.Dictionary`2[[System.String],[System.String]]],[System.String],[System.String]]" Dynamic="Required All" />
+    </Assembly>
+  </Application>
+</Directives>

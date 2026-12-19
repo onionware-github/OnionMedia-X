@@ -1,4 +1,5 @@
 <Styles xmlns="https://github.com/avaloniaui"
+        x:Class="OnionMedia.Avalonia.MacThemes.MacStyles"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:ui="using:FluentAvalonia.UI.Controls">
     <Styles.Resources>

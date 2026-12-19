@@ -115,7 +115,7 @@
                                 <controls:FASymbolIcon Symbol="Find" IsVisible="{Binding !ValidUrl}" />
                             </Grid>
                         </Button>
-                        <controls:FATeachingTip Subtitle="{res:Resource DownloaderPage/noVideoFound.Subtitle}"
+                        <controls:FATeachingTip x:Name="videoNotFoundTip" Subtitle="{res:Resource DownloaderPage/noVideoFound.Subtitle}"
                                               Title="{res:Resource DownloaderPage/noVideoFound.Title}"
                                               IsOpen="{Binding VideoNotFound}"
                                               Target="{Binding #videolink, Mode=OneTime}" />

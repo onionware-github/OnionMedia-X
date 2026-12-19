@@ -1,4 +1,4 @@
-﻿/*
+/*
  * Copyright (C) 2022 Jaden Phil Nebel (Onionware)
  *
  * This file is part of OnionMedia.
@@ -12,11 +12,9 @@
 using System;
 using System.Collections.Generic;
 using OnionMedia.Core.Services;
-using System.Configuration;
 using System.IO;
 using System.Text;
 using System.Text.Json;
-using AngleSharp.Dom;
 
 namespace OnionMedia.Services
 {
@@ -53,7 +51,7 @@ namespace OnionMedia.Services
 
         private void SerializeSettings()
         {
-            File.WriteAllText(settingsFilePath, JsonSerializer.Serialize(settings), Encoding.UTF8);
+            File.WriteAllText(settingsFilePath, JsonSerializer.Serialize(settings, OnionMedia.Core.OnionMediaJsonContext.Default.DictionaryStringObject), Encoding.UTF8);
         }
         
         private void DeserializeSettings()
@@ -61,12 +59,12 @@ namespace OnionMedia.Services
             if (!File.Exists(settingsFilePath))
             {
                 settings = new();
-                File.WriteAllText(settingsFilePath, JsonSerializer.Serialize(settings));
+                File.WriteAllText(settingsFilePath, JsonSerializer.Serialize(settings, OnionMedia.Core.OnionMediaJsonContext.Default.DictionaryStringObject));
                 return;
             }
             try
             {
-                settings = JsonSerializer.Deserialize<Dictionary<string, object?>>(File.ReadAllText(settingsFilePath));
+                settings = JsonSerializer.Deserialize(File.ReadAllText(settingsFilePath), OnionMedia.Core.OnionMediaJsonContext.Default.DictionaryStringObject);
             }
             catch
             {

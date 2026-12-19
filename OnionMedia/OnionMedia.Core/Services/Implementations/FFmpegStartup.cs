@@ -44,13 +44,13 @@ public sealed class FFmpegStartup : IFFmpegStartup
             try
             {
                 //Try to read from codecs.json file
-                codecs = JsonSerializer.Deserialize<FFmpegCodecConfig>(File.ReadAllText(Path.Combine(pathProvider.InstallPath, "Data", "codecs.json")));
+                codecs = JsonSerializer.Deserialize(File.ReadAllText(Path.Combine(pathProvider.InstallPath, "Data", "codecs.json")), OnionMediaJsonContext.Default.FFmpegCodecConfig);
                 GlobalResources.FFmpegCodecs = codecs.FFmpegHash.SequenceEqual(hash) ? codecs : throw new Exception();
             }
             catch
             {
                 //When something goes wrong while deserializing the file, look at the LocalCache Directory
-                codecs = JsonSerializer.Deserialize<FFmpegCodecConfig>(await File.ReadAllTextAsync(serializedCodecsPath));
+                codecs = JsonSerializer.Deserialize(await File.ReadAllTextAsync(serializedCodecsPath), OnionMediaJsonContext.Default.FFmpegCodecConfig);
                 GlobalResources.FFmpegCodecs = codecs.FFmpegHash.SequenceEqual(hash) ? codecs : throw new Exception();
             }
         }
@@ -59,7 +59,7 @@ public sealed class FFmpegStartup : IFFmpegStartup
             //When no (valid) file was found, generate a new one in the LocalCache Directory
             GlobalResources.FFmpegCodecs = new FFmpegCodecConfig(FFmpegCodec.GetEncodableVideoCodecs(), FFmpegCodec.GetEncodableAudioCodecs(), FFMpeg.GetContainerFormats().Where(f => f.MuxingSupported).Select(f => new FFmpegContainerFormat(f.Name, f.Description)), hash);
             Directory.CreateDirectory(pathProvider.LocalCache);
-            File.WriteAllText(serializedCodecsPath, JsonSerializer.Serialize(GlobalResources.FFmpegCodecs));
+            File.WriteAllText(serializedCodecsPath, JsonSerializer.Serialize(GlobalResources.FFmpegCodecs, OnionMediaJsonContext.Default.FFmpegCodecConfig));
         }
     }
 }

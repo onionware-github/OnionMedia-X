@@ -522,7 +522,7 @@
                             </StackPanel.Styles>
                         </StackPanel>
                     </ScrollViewer>
-                    <controls:FATeachingTip Target="{Binding #editTagsBtn, Mode=OneTime}"
+                    <controls:FATeachingTip x:Name="tagsEditedTip" Target="{Binding #editTagsBtn, Mode=OneTime}"
                                           Subtitle="{res:Resource MediaPage/tagChanges.Subtitle}"
                                           Title="{res:Resource MediaPage/tagChanges.Title}"
                                           IsOpen="{Binding TagsEditedFlyoutIsOpen}">

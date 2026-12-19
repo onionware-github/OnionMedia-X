@@ -1,4 +1,4 @@
-﻿<UserControl xmlns="https://github.com/avaloniaui"
+<UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
@@ -21,7 +21,7 @@
         ExpandedModeThresholdWidth="1280"
         DisplayModeChanged="NavigationView_OnDisplayModeChanged"
         SelectionChanged="NavigationView_OnSelectionChanged"
-        Header="{ReflectionBinding #navigationView.SelectedItem.Content}">
+        Header="{Binding #navigationView.((controls:FANavigationViewItem)SelectedItem).Content}">
                 <controls:FANavigationView.MenuItems>
                     <!--
             TODO WTS: Change the symbols for each item as appropriate for your app
@@ -36,7 +36,7 @@
                 <controls:FANavigationView.HeaderTemplate>
                     <DataTemplate>
                         <Grid HorizontalAlignment="Stretch" VerticalAlignment="Stretch">
-                            <TextBlock HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,30" Text="{ReflectionBinding #navigationView.SelectedItem.Content}" Classes="TitleTextBlockStyle"/>
+                            <TextBlock HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,30" Text="{Binding #navigationView.((controls:FANavigationViewItem)SelectedItem).Content}" Classes="TitleTextBlockStyle"/>
                             <Button Click="ShutdownBtn_OnClick" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="20,0" IsVisible="{Binding #shell.ShowHeaderPowerButton, Mode=OneWay}">
                                 <controls:FAFontIcon FontFamily="{StaticResource SymbolThemeFontFamily}" Glyph="{Binding #shell.Glyph, Mode=OneWay}" Foreground="{Binding #shell.Brush, Mode=OneWay}"/>
                             </Button>

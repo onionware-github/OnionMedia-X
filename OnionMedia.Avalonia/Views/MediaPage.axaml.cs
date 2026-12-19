@@ -26,6 +26,10 @@ public partial class MediaPage : UserControl, INotifyPropertyChanged
     {
         InitializeComponent();
         DataContext = App.DefaultServiceProvider.GetService<MediaViewModel>();
+#if MAC
+        Helpers.MacTeachingTip.ReplaceWithFlyout(this.FindControl<FATeachingTip>("tagsEditedTip")!, this.FindControl<Button>("editTagsBtn")!,
+            ViewModel!, nameof(MediaViewModel.TagsEditedFlyoutIsOpen), () => ViewModel!.TagsEditedFlyoutIsOpen);
+#endif
         ViewModel.PropertyChanged += (o, e) =>
         {
 	        if (e.PropertyName == nameof(MediaViewModel.SelectedItem) && ((MediaViewModel)DataContext).SelectedItem is not null)

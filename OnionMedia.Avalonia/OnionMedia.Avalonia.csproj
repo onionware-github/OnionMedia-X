@@ -1,4 +1,4 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
     <TargetFramework Condition="!($(RuntimeIdentifier.StartsWith('win')) or ($([MSBuild]::IsOSPlatform('Windows')) and '$(RuntimeIdentifier)' == ''))">net10.0</TargetFramework>
@@ -9,6 +9,10 @@
     <BuiltInComInteropSupport>true</BuiltInComInteropSupport>
     <LangVersion>latest</LangVersion>
     <PublishAot>false</PublishAot>
+    <PublishAot Condition="'$(AotBuild)' == 'true'">true</PublishAot>
+    <StackTraceSupport Condition="'$(AotBuild)' == 'true'">false</StackTraceSupport>
+    <UseSystemResourceKeys Condition="'$(AotBuild)' == 'true'">true</UseSystemResourceKeys>
+    <JsonSerializerIsReflectionEnabledByDefault Condition="'$(AotBuild)' == 'true'">true</JsonSerializerIsReflectionEnabledByDefault>
     <StripSymbols>true</StripSymbols>
     <DefineConstants Condition="$(RuntimeIdentifier.StartsWith('win')) or ($([MSBuild]::IsOSPlatform('Windows')) and '$(RuntimeIdentifier)' == '')">WINDOWS</DefineConstants>
     <DefineConstants Condition="$(RuntimeIdentifier.StartsWith('osx')) or ($([MSBuild]::IsOSPlatform('OSX')) and '$(RuntimeIdentifier)' == '')">MAC</DefineConstants>
@@ -17,6 +21,7 @@
     <MacArch Condition="'$(RuntimeIdentifier)' == 'osx-arm64' or ($([MSBuild]::IsOSPlatform('OSX')) and '$(RuntimeIdentifier)' == '' and '$([System.Runtime.InteropServices.RuntimeInformation]::OSArchitecture)' == 'Arm64')">arm64</MacArch>
     <MacArch Condition="'$(RuntimeIdentifier)' == 'osx-x64' or ($([MSBuild]::IsOSPlatform('OSX')) and '$(RuntimeIdentifier)' == '' and '$([System.Runtime.InteropServices.RuntimeInformation]::OSArchitecture)' == 'X64')">x64</MacArch>
     <GenerateTargetFrameworkAttribute>false</GenerateTargetFrameworkAttribute>
+    <DefineConstants Condition="'$(AotBuild)' == 'true'">$(DefineConstants);AOTBUILD</DefineConstants>
     <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
     <ApplicationIcon>Assets\OnionMedia.ico</ApplicationIcon>
     <AssemblyName>OnionMedia_X</AssemblyName>
@@ -280,8 +285,15 @@
       <Link>%(RecursiveDir)\%(FileName)%(Extension)</Link>
     </Content>
   </ItemGroup>
+  <!-- The Devolutions theme references the commercial TreeDataGrid assembly, which NativeAOT cannot resolve; a stub provides its API shell -->
+  <ItemGroup Condition="'$(AotBuild)' == 'true'">
+    <ProjectReference Include="..\NativeAot\TreeDataGridStub\Avalonia.Controls.TreeDataGrid.csproj" />
+    <TrimmerRootAssembly Include="FFMpegCore" />
+    <RdXmlFile Include="..\NativeAot\rd.xml" />
+    <AvaloniaResource Remove="Assets\OnionMedia.ico;Assets\OnionMedia_Icon_New.png;Assets\OnionMedia_Icon.svg;Assets\icon.svg;Assets\avalonia-logo.ico;Assets\AGPLv3_Logo.svg" />
+  </ItemGroup>
   <ItemGroup Condition="$(DefineConstants.Contains('MAC'))">
-    <PackageReference Include="Devolutions.AvaloniaTheme.MacOS" Version="2026.11.5" />
+    <PackageReference Include="Devolutions.AvaloniaTheme.MacOS" Version="2026.11.5"  />
     <Compile Include="Platforms\Mac\**\*.cs" />
 
     <None Remove="Platforms\Mac\Output\**\*" />

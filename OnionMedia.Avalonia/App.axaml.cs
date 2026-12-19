@@ -38,8 +38,8 @@ namespace OnionMedia.Avalonia
             AvaloniaXamlLoader.Load(this);
 #if MAC
             // Placed after FluentAvaloniaTheme so it overrides the standard controls but keeps the FA controls working.
-            Styles.Insert(Styles.IndexOf(FluentTheme) + 1, new StyleInclude(new Uri("avares://OnionMedia_X/")) { Source = new Uri("/Styles/MacTheme.axaml", UriKind.Relative) });
-            Styles.Add(new StyleInclude(new Uri("avares://OnionMedia_X/")) { Source = new Uri("/Styles/MacStyles.axaml", UriKind.Relative) });
+            Styles.Insert(Styles.IndexOf(FluentTheme) + 1, new MacThemes.MacTheme());
+            Styles.Add(new MacThemes.MacStyles());
 #endif
         }
 
