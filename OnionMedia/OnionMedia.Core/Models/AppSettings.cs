@@ -42,6 +42,8 @@ namespace OnionMedia.Core.Models
             useHardwareAcceleratedEncoding = settingsService.GetSetting("useHardwareAcceleratedEncoding") as bool? ?? false;
             //TODO: Check which encoders are available on the system
             hardwareEncoder = ParseEnum<HardwareEncoder>(settingsService.GetSetting("hardwareEncoder"));
+            if (!GlobalResources.HardwareEncoders.Contains(hardwareEncoder.Value))
+                hardwareEncoder = GlobalResources.HardwareEncoders[0];
             autoSelectThreadsForConversion = settingsService.GetSetting("autoSelectThreadsForConversion") as bool? ?? true;
             maxThreadCountForConversion = settingsService.GetSetting("maxThreadCountForConversion") as int? ?? 1;
             ValidateSettingOrSetToDefault(ref maxThreadCountForConversion, val => val is > 0, 1);
@@ -399,7 +401,9 @@ namespace OnionMedia.Core.Models
         [Display(Name = "AMD AMF")]
         AMD_AMF,
         [Display(Name = "NVIDIA NVENC")]
-        Nvidia_NVENC
+        Nvidia_NVENC,
+        [Display(Name = "Apple VideoToolbox")]
+        Apple_VideoToolbox
     }
 
     public enum PathType

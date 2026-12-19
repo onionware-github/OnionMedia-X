@@ -216,7 +216,7 @@
 								<CheckBox x:Name="useHwAccelerated"
                                           Content="{me:Resource SettingsPage/useHwAccelerated.Content}" Margin="15,0"
                                           IsChecked="{Binding UseHardwareAcceleratedEncoding, Mode=TwoWay, Source={x:Static m:AppSettings.Instance}}" />
-								<StackPanel Spacing="3">
+								<StackPanel Spacing="3" IsVisible="{x:Static c:GlobalResources.HasMultipleHardwareEncoders}">
 									<TextBlock Text="{me:Resource SettingsPage/hardwareEncoder.Header}"/>
 									<ComboBox Margin="15,0"
                                               ItemsSource="{x:Static c:GlobalResources.HardwareEncoders}"

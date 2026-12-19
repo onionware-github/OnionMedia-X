@@ -28,6 +28,10 @@ public sealed class FFmpegStartup : IFFmpegStartup
     }
     private readonly IPathProvider pathProvider;
 
+    //Caches created by an older, stricter parser contain codecs with encoders in the description but an empty encoder list
+    private static bool HasUnparsedEncoders(FFmpegCodecConfig codecs)
+        => codecs.Videocodecs.Concat(codecs.Audiocodecs).Any(c => c.Encoders.Length == 0 && c.Description.Contains("(encoders:"));
+
     public async Task InitializeFormatsAndCodecsAsync()
     {
         byte[] hash;
@@ -45,13 +49,13 @@ public sealed class FFmpegStartup : IFFmpegStartup
             {
                 //Try to read from codecs.json file
                 codecs = JsonSerializer.Deserialize(File.ReadAllText(Path.Combine(pathProvider.InstallPath, "Data", "codecs.json")), OnionMediaJsonContext.Default.FFmpegCodecConfig);
-                GlobalResources.FFmpegCodecs = codecs.FFmpegHash.SequenceEqual(hash) ? codecs : throw new Exception();
+                GlobalResources.FFmpegCodecs = codecs.FFmpegHash.SequenceEqual(hash) && !HasUnparsedEncoders(codecs) ? codecs : throw new Exception();
             }
             catch
             {
                 //When something goes wrong while deserializing the file, look at the LocalCache Directory
                 codecs = JsonSerializer.Deserialize(await File.ReadAllTextAsync(serializedCodecsPath), OnionMediaJsonContext.Default.FFmpegCodecConfig);
-                GlobalResources.FFmpegCodecs = codecs.FFmpegHash.SequenceEqual(hash) ? codecs : throw new Exception();
+                GlobalResources.FFmpegCodecs = codecs.FFmpegHash.SequenceEqual(hash) && !HasUnparsedEncoders(codecs) ? codecs : throw new Exception();
             }
         }
         catch

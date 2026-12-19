@@ -276,6 +276,9 @@
   <ItemGroup>
     <Compile Remove="Platforms\**\*.cs" />
   </ItemGroup>
+  <ItemGroup Condition="!$(DefineConstants.Contains('MAC'))">
+    <AvaloniaXaml Remove="Platforms\Mac\Styles\**\*.axaml" />
+  </ItemGroup>
   <ItemGroup Condition="$(DefineConstants.Contains('WINDOWS'))">
     <Compile Include="Platforms\Windows\**\*.cs" />
 
