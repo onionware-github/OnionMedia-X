@@ -365,10 +365,7 @@
 					</Expander.Content>
 				</Expander>
 
-				<StackPanel x:Name="integratedInfoArea" IsVisible="{Binding #control.SmallWindowStyle, Mode=OneWay}">
-					<TextBlock Text="{me:Resource Resources/Settings_About.Text}" FontSize="22" FontWeight="SemiBold"
-                               Classes="SmallTopBottomMargin" />
-
+				<StackPanel x:Name="integratedInfoArea" IsVisible="{Binding #control.SmallWindowStyle, Mode=OneWay}" Spacing="12">
 					<Grid ColumnDefinitions="Auto,*" ColumnSpacing="16">
 						<Image Grid.Column="0" Source="{SvgImage ../Assets/OnionMedia_Icon_New.svg}" Width="72" Height="72" Stretch="Uniform" VerticalAlignment="Center"/>
 						<StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="4">
@@ -415,10 +412,7 @@
 
 		<ScrollViewer x:Name="InfoArea" Grid.Column="1" VerticalScrollBarVisibility="Auto" HorizontalAlignment="Left"
                       Width="350" Padding="0,10,10,0" IsVisible="{Binding !#control.SmallWindowStyle, Mode=OneWay}">
-			<StackPanel>
-				<TextBlock Text="{me:Resource Resources/Settings_About.Text}" FontSize="22" FontWeight="SemiBold"
-                           Classes="SmallTopBottomMargin"/>
-
+			<StackPanel Spacing="12">
 				<Grid ColumnDefinitions="Auto,*" ColumnSpacing="16">
 					<Image Grid.Column="0" Source="{SvgImage ../Assets/OnionMedia_Icon_New.svg}" Width="72" Height="72" Stretch="Uniform" VerticalAlignment="Center"/>
 					<StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="4">

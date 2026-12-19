@@ -3,7 +3,8 @@
              xmlns:local="using:OnionMedia.Avalonia"
              xmlns:style="using:FluentAvalonia.Styling"
              xmlns:rangeSlider="using:RangeSlider.Avalonia.Themes.Fluent"
-             x:Class="OnionMedia.Avalonia.App">
+             x:Class="OnionMedia.Avalonia.App"
+             Name="OnionMedia X">
 
     <Application.Styles>
         <style:FluentAvaloniaTheme PreferUserAccentColor="True"/>

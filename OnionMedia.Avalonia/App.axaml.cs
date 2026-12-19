@@ -40,6 +40,7 @@ namespace OnionMedia.Avalonia
             // Placed after FluentAvaloniaTheme so it overrides the standard controls but keeps the FA controls working.
             Styles.Insert(Styles.IndexOf(FluentTheme) + 1, new MacThemes.MacTheme());
             Styles.Add(new MacThemes.MacStyles());
+            SetupMacOsMenu();
 #endif
         }
 
@@ -55,7 +56,7 @@ namespace OnionMedia.Avalonia
                     closingService.RegisterWindow(MainWindow);
 
 #if MAC
-                SetupMacOsMenu();
+                global::Avalonia.Threading.Dispatcher.UIThread.Post(LocalizeMacOsMenu, global::Avalonia.Threading.DispatcherPriority.Background);
 #endif
                 AccentColorChanged();
                 UseAccentColorChanged();
@@ -68,19 +69,47 @@ namespace OnionMedia.Avalonia
         }
 
 #if MAC
+        private readonly NativeMenuItem preferencesMenuItem = new("Settings…")
+        {
+            Gesture = new KeyGesture(Key.OemComma, KeyModifiers.Meta)
+        };
+
+        // Avalonia creates its default app menu (with "About Avalonia") unless the application already has a menu when the native platform starts, so this must run in Initialize.
         private void SetupMacOsMenu()
         {
             var resources = DefaultServiceProvider.JsonStringResourceService;
-            var openSettings = new NativeMenuItem(resources.GetLocalized("Settings_About.Text", "Resources"));
+            var openSettings = new NativeMenuItem(resources.GetLocalized("Menu_AboutApp", "Resources"));
             openSettings.Click += (_, _) => MainWindow.OpenSettings();
-            var preferences = new NativeMenuItem(MainWindow.SettingsTitle + "…")
-            {
-                Gesture = new KeyGesture(Key.OemComma, KeyModifiers.Meta)
-            };
-            preferences.Click += (_, _) => MainWindow.OpenSettings();
+            preferencesMenuItem.Click += (_, _) => MainWindow.OpenSettings();
 
-            var appMenu = new NativeMenuItem("OnionMedia X") { Menu = new NativeMenu { openSettings, new NativeMenuItemSeparator(), preferences } };
-            NativeMenu.SetMenu(this, new NativeMenu { appMenu });
+            // Top-level items without a submenu replace the default entries of the macOS app menu (e.g. "About Avalonia").
+            NativeMenu.SetMenu(this, new NativeMenu { openSettings, preferencesMenuItem });
+        }
+#endif
+
+#if MAC
+        // Avalonia adds its standard app menu items (Services, Hide, Quit, ...) with hardcoded English headers.
+        private void LocalizeMacOsMenu()
+        {
+            var resources = DefaultServiceProvider.JsonStringResourceService;
+            string Text(string key) => resources.GetLocalized(key, "Resources");
+            const string appName = "OnionMedia X";
+            preferencesMenuItem.Header = Text("Menu_Settings");
+
+            if (NativeMenu.GetMenu(this) is not { } menu)
+                return;
+            foreach (var item in menu.Items.OfType<NativeMenuItem>())
+            {
+                item.Header = item.Header switch
+                {
+                    "Services" => Text("Menu_Services"),
+                    "Hide Others" => Text("Menu_HideOthers"),
+                    "Show All" => Text("Menu_ShowAll"),
+                    "Quit" => Text("Menu_Quit").Replace("%s", appName),
+                    string h when h.StartsWith("Hide ") && h != "Hide Others" => Text("Menu_Hide").Replace("%s", appName),
+                    var h => h
+                };
+            }
         }
 #endif
 

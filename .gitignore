@@ -402,3 +402,5 @@ OnionMedia/OnionMedia/legacy-code.txt
 ffmpeg.exe
 ffprobe.exe
 ffplay.exe
+# Release builds
+dist/
