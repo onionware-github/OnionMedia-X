@@ -218,7 +218,7 @@
                                         </ComboBox.ItemTemplate>
                                     </ComboBox>
                                 </StackPanel>
-                                <WrapPanel Orientation="Horizontal"
+                                <WrapPanel Orientation="Horizontal" Margin="0,6,0,0"
                                            VerticalAlignment="Bottom">
                                     <Button Command="{Binding AddConversionPresetCommand}" Height="{Binding #conversionPresets.Bounds.Height}" VerticalAlignment="Bottom">
                                         <controls:FASymbolIcon Symbol="Add" />

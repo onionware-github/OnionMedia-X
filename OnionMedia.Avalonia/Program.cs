@@ -47,16 +47,18 @@ namespace OnionMedia.Avalonia
 #if WINDOWS
                 .With(new Win32PlatformOptions
                 {
-                    CompositionMode = new[] { Win32CompositionMode.WinUIComposition, Win32CompositionMode.DirectComposition, Win32CompositionMode.RedirectionSurface }
-                })
+                    CompositionMode =
+ new[] { Win32CompositionMode.WinUIComposition, Win32CompositionMode.DirectComposition, Win32CompositionMode.RedirectionSurface }
+                });
 #elif LINUX
                 .SetupLinuxNotifications()
                 .With(new X11PlatformOptions
                 {
                     UseDBusFilePicker = false //disables Portal filepickers from FreeDesktop
-                })
+                });
+#elif MAC
+                .With(new global::Avalonia.Media.FontManagerOptions { DefaultFamilyName = "Helvetica Neue" });
 #endif
-                ;
 
 
         static void RegisterWindowsToastNotifications()

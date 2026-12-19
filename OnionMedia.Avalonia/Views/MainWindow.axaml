@@ -6,7 +6,7 @@
         mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
         MinWidth="350" MinHeight="500"
         x:Class="OnionMedia.Avalonia.Views.MainWindow"
-        Icon="/Assets/OnionMedia.ico"
+        Icon="/Assets/OnionMedia_Icon.png"
         Title="OnionMedia X"
         x:DataType="views:MainWindow"
         x:CompileBindings="True"
@@ -18,7 +18,7 @@
             <Run>x</Run>
             <Run Text="{Binding #window.Height}"></Run>
         </TextBlock>
-        <views:ShellPage Grid.Row="1" HorizontalAlignment="Stretch" VerticalAlignment="Stretch"/>
+        <views:ShellPage x:Name="shellPage" Grid.Row="1" HorizontalAlignment="Stretch" VerticalAlignment="Stretch"/>
     </Grid>
 
 </Window>

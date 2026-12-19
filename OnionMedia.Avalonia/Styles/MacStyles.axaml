@@ -1,0 +1,55 @@
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:ui="using:FluentAvalonia.UI.Controls">
+    <Styles.Resources>
+        <ResourceDictionary>
+            <!-- Straight, seamless edge between sidebar and content -->
+            <CornerRadius x:Key="NavigationViewContentGridCornerRadius">0</CornerRadius>
+            <Thickness x:Key="NavigationViewContentGridBorderThickness">0</Thickness>
+            <Thickness x:Key="NavigationViewContentMargin">0</Thickness>
+            <ResourceDictionary.ThemeDictionaries>
+                <!-- Tinted sidebar: only a light glass effect like the macOS System Settings -->
+                <ResourceDictionary x:Key="Light">
+                    <SolidColorBrush x:Key="NavigationViewDefaultPaneBackground" Color="#A6F2F2F2"/>
+                    <SolidColorBrush x:Key="NavigationViewExpandedPaneBackground" Color="#A6F2F2F2"/>
+                    <SolidColorBrush x:Key="NavigationViewTopPaneBackground" Color="#A6F2F2F2"/>
+                    <SolidColorBrush x:Key="NavigationViewContentBackground" Color="#FFF5F5F5"/>
+                </ResourceDictionary>
+                <ResourceDictionary x:Key="Dark">
+                    <SolidColorBrush x:Key="NavigationViewDefaultPaneBackground" Color="#A62A2A2A"/>
+                    <SolidColorBrush x:Key="NavigationViewExpandedPaneBackground" Color="#A62A2A2A"/>
+                    <SolidColorBrush x:Key="NavigationViewTopPaneBackground" Color="#A62A2A2A"/>
+                    <SolidColorBrush x:Key="NavigationViewContentBackground" Color="#FF1E1E1E"/>
+                </ResourceDictionary>
+            </ResourceDictionary.ThemeDictionaries>
+        </ResourceDictionary>
+    </Styles.Resources>
+
+    <Style Selector="ui|FANavigationViewItem /template/ Border#SelectionIndicator">
+        <Setter Property="IsVisible" Value="False"/>
+    </Style>
+
+    <Style Selector="Button">
+        <Setter Property="Padding" Value="14,7"/>
+    </Style>
+
+    <!-- MainStyles colors the presenter directly, so it needs its own rounding -->
+    <Style Selector="Button.AccentButtonStyle /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="CornerRadius" Value="6"/>
+    </Style>
+    <Style Selector="ui|FAContentDialog /template/ Button">
+        <Setter Property="MinHeight" Value="32"/>
+    </Style>
+
+    <!-- Room for the TextBox focus ring, which the dialog's ScrollViewer would otherwise clip -->
+    <Style Selector="ui|FAContentDialog > ScrollViewer > StackPanel">
+        <Setter Property="Margin" Value="4,0"/>
+    </Style>
+
+    <Style Selector="TextBox">
+        <Setter Property="MinHeight" Value="28"/>
+        <Setter Property="Padding" Value="6,4"/>
+        <Setter Property="VerticalContentAlignment" Value="Center"/>
+    </Style>
+
+</Styles>

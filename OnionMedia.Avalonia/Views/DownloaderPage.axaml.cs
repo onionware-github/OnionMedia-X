@@ -81,13 +81,20 @@ public sealed partial class DownloaderPage : UserControl, INotifyPropertyChanged
             desktop.MainWindow.SizeChanged -= UpdateSizeStyle;
     }
 
+#if MAC
+    // The permanently open sidebar takes space away from the page
+    private const double SidebarWidth = 220;
+#else
+    private const double SidebarWidth = 0;
+#endif
+
     public bool SmallWindowStyle { get; set; }
 
     private void UpdateSizeStyle(object? sender, SizeChangedEventArgs e)
     {
-        SmallWindowStyle = e.NewSize.Width < 850;
+        SmallWindowStyle = e.NewSize.Width - SidebarWidth < 850;
         PropertyChanged?.Invoke(this, new(nameof(SmallWindowStyle)));
-        UpdateProgressBarPanelPosition(e.NewSize.Width);
+        UpdateProgressBarPanelPosition(e.NewSize.Width - SidebarWidth);
     }
 
     void UpdateProgressBarPanelPosition(double newWidth)

@@ -7,6 +7,8 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Markup.Xaml;
+using Avalonia.Markup.Xaml.Styling;
+using Avalonia.Input;
 using Avalonia.Media;
 using Avalonia.Styling;
 using CommunityToolkit.Mvvm.DependencyInjection;
@@ -34,6 +36,11 @@ namespace OnionMedia.Avalonia
         public override void Initialize()
         {
             AvaloniaXamlLoader.Load(this);
+#if MAC
+            // Placed after FluentAvaloniaTheme so it overrides the standard controls but keeps the FA controls working.
+            Styles.Insert(Styles.IndexOf(FluentTheme) + 1, new StyleInclude(new Uri("avares://OnionMedia_X/")) { Source = new Uri("/Styles/MacTheme.axaml", UriKind.Relative) });
+            Styles.Add(new StyleInclude(new Uri("avares://OnionMedia_X/")) { Source = new Uri("/Styles/MacStyles.axaml", UriKind.Relative) });
+#endif
         }
 
         public override void OnFrameworkInitializationCompleted()
@@ -47,6 +54,9 @@ namespace OnionMedia.Avalonia
                 if (DefaultServiceProvider.GetService<IWindowClosingService>() is WindowClosingService closingService)
                     closingService.RegisterWindow(MainWindow);
 
+#if MAC
+                SetupMacOsMenu();
+#endif
                 AccentColorChanged();
                 UseAccentColorChanged();
                 RequestedThemeVariant = CoreToAvaloniaTheme(AppSettings.Instance.SelectedTheme);
@@ -56,6 +66,23 @@ namespace OnionMedia.Avalonia
 
             base.OnFrameworkInitializationCompleted();
         }
+
+#if MAC
+        private void SetupMacOsMenu()
+        {
+            var resources = DefaultServiceProvider.JsonStringResourceService;
+            var openSettings = new NativeMenuItem(resources.GetLocalized("Settings_About.Text", "Resources"));
+            openSettings.Click += (_, _) => MainWindow.OpenSettings();
+            var preferences = new NativeMenuItem(MainWindow.SettingsTitle + "…")
+            {
+                Gesture = new KeyGesture(Key.OemComma, KeyModifiers.Meta)
+            };
+            preferences.Click += (_, _) => MainWindow.OpenSettings();
+
+            var appMenu = new NativeMenuItem("OnionMedia X") { Menu = new NativeMenu { openSettings, new NativeMenuItemSeparator(), preferences } };
+            NativeMenu.SetMenu(this, new NativeMenu { appMenu });
+        }
+#endif
 
         private void AppSettingsChanged(object? sender, PropertyChangedEventArgs e)
         {
@@ -79,6 +106,30 @@ namespace OnionMedia.Avalonia
             }
         }
 
+        private void SetAccentColor(Color? color)
+        {
+            FluentTheme.CustomAccentColor = color;
+#if MAC
+            // The macOS theme takes its accent from the system and ignores FluentAvaloniaTheme.CustomAccentColor
+            string[] keys = { "SystemAccentColor", "SystemAccentColorDark1", "SystemAccentColorDark2", "SystemAccentColorDark3", "SystemAccentColorLight1", "SystemAccentColorLight2", "SystemAccentColorLight3" };
+            if (color is null)
+            {
+                foreach (var key in keys) Resources.Remove(key);
+                return;
+            }
+
+            var accent = (FluentAvalonia.UI.Media.Color2)color.Value;
+            Color[] shades =
+            {
+                color.Value,
+                accent.LightenPercent(-0.15f), accent.LightenPercent(-0.3f), accent.LightenPercent(-0.45f),
+                accent.LightenPercent(0.15f), accent.LightenPercent(0.3f), accent.LightenPercent(0.45f)
+            };
+            for (int i = 0; i < keys.Length; i++)
+                Resources[keys[i]] = shades[i];
+#endif
+        }
+
         private void UseAccentColorChanged()
         {
             if (AppSettings.Instance.UseCustomAccentColor)
@@ -86,7 +137,7 @@ namespace OnionMedia.Avalonia
                 try
                 {
                     var color = ColorTranslator.FromHtml(AppSettings.Instance.CustomAccentColorHex);
-                    FluentTheme.CustomAccentColor = Color.FromArgb(color.A, color.R, color.G, color.B);
+                    SetAccentColor(Color.FromArgb(color.A, color.R, color.G, color.B));
                 }
                 catch (Exception exception)
                 {
@@ -94,7 +145,7 @@ namespace OnionMedia.Avalonia
                 }
                 return;
             }
-            FluentTheme.CustomAccentColor = null;
+            SetAccentColor(null);
         }
 
         private void AccentColorChanged()
@@ -103,8 +154,7 @@ namespace OnionMedia.Avalonia
             try
             {
                 var color = ColorTranslator.FromHtml(AppSettings.Instance.CustomAccentColorHex);
-                FluentTheme.CustomAccentColor =
-                    Color.FromArgb(color.A, color.R, color.G, color.B);
+                SetAccentColor(Color.FromArgb(color.A, color.R, color.G, color.B));
             }
             catch (Exception exception)
             {

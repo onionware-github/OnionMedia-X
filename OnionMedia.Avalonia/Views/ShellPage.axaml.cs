@@ -87,6 +87,13 @@ public partial class ShellPage : UserControl, INotifyPropertyChanged
         DownloaderViewModel = App.DefaultServiceProvider.GetService<YouTubeDownloaderViewModel>();
         MediaViewModel.ConversionDone += ReactToProcessFinish;
         DownloaderViewModel.DownloadDone += ReactToProcessFinish;
+#if MAC
+        navView.PaneDisplayMode = FANavigationViewPaneDisplayMode.Left;
+        navView.IsPaneOpen = true;
+        navView.IsPaneToggleButtonVisible = false;
+        navView.OpenPaneLength = 220;
+        navView.PaneHeader = new Border { Height = 40 };
+#endif
         SetPowerIcon();
         App.Current.ActualThemeVariantChanged += (_, _) => SetPowerIcon();
         navView.SelectedItem = (settings.StartPageType is StartPageType.LastOpened && settings.DownloaderPageIsOpen) || settings.StartPageType is StartPageType.DownloaderPage ? downloaderItem : mediaItem;
@@ -97,6 +104,10 @@ public partial class ShellPage : UserControl, INotifyPropertyChanged
     {
         AvaloniaXamlLoader.Load(this);
     }
+
+    public void OpenSettings() => navView.SelectedItem = navView.SettingsItem;
+
+    internal string SettingsTitle => (navView.SettingsItem as FANavigationViewItem)?.Content as string ?? "Settings";
 
     private void NavigationView_OnSelectionChanged(object? sender, FANavigationViewSelectionChangedEventArgs e)
     {
@@ -119,8 +130,45 @@ public partial class ShellPage : UserControl, INotifyPropertyChanged
         previousItem = e.SelectedItem as FANavigationViewItem;
     }
     
+#if MAC
+    private Flyout? macPowerFlyout;
+
+    // The TeachingTip popup covers the whole transparent window on macOS, so a regular flyout is used instead
+    private void ShowMacPowerFlyout()
+    {
+        var tip = this.FindControl<FATeachingTip>("shutdownFlyout")!;
+        if (macPowerFlyout is null)
+        {
+            var panel = this.FindControl<StackPanel>("powerFlyoutPanel")!;
+            tip.Content = null;
+            var apply = new Button { Content = tip.ActionButtonContent, HorizontalAlignment = global::Avalonia.Layout.HorizontalAlignment.Stretch, HorizontalContentAlignment = global::Avalonia.Layout.HorizontalAlignment.Center };
+            var content = new StackPanel { MinWidth = 260, Spacing = 4, Children = { new TextBlock { Text = tip.Title, FontWeight = FontWeight.SemiBold }, panel, apply } };
+            macPowerFlyout = new Flyout { Content = content, Placement = PlacementMode.RightEdgeAlignedBottom };
+            apply.Click += (_, _) =>
+            {
+                desiredPowerOption = SelectedPowerOption;
+                executeOnError = ExecuteOnError;
+                SetPowerIcon();
+                macPowerFlyout.Hide();
+            };
+            macPowerFlyout.Closed += (_, _) =>
+            {
+                SelectedPowerOption = desiredPowerOption;
+                ExecuteOnError = executeOnError;
+            };
+        }
+
+        var target = navView.PaneFooter as FANavigationViewItem;
+        macPowerFlyout.ShowAt(target is { IsVisible: true } ? target : this);
+    }
+#endif
+
     private void ShutdownBtn_OnClick(object sender, RoutedEventArgs e)
     {
+#if MAC
+        ShowMacPowerFlyout();
+        return;
+#endif
         var flyout = this.FindControl<FATeachingTip>("shutdownFlyout");
         flyout.PreferredPlacement = navView.DisplayMode is FANavigationViewDisplayMode.Minimal ? FATeachingTipPlacementMode.TopRight : FATeachingTipPlacementMode.BottomLeft;
         ShutdownTipIsOpen = true;

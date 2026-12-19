@@ -1,0 +1,4 @@
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:macos="using:Devolutions.AvaloniaTheme.MacOS">
+    <macos:DevolutionsMacOsTheme />
+</Styles>

@@ -355,11 +355,11 @@
 						<StackPanel Spacing="10">
 							<StackPanel Spacing="3">
 								<TextBlock Text="{me:Resource SettingsPage/notifyAfterConversion.Header}"/>
-								<ToggleSwitch IsThreeState="False" IsChecked="{Binding SendMessageAfterConversion, Mode=TwoWay, Source={x:Static m:AppSettings.Instance}}" />
+								<ToggleSwitch IsThreeState="False" IsChecked="{Binding SendMessageAfterConversion, Mode=TwoWay, Source={x:Static m:AppSettings.Instance}}"  HorizontalAlignment="Left"/>
 							</StackPanel>
 							<StackPanel Spacing="3">
 								<TextBlock Text="{me:Resource SettingsPage/notifyAfterDownload.Header}"/>
-								<ToggleSwitch IsThreeState="False" IsChecked="{Binding SendMessageAfterDownload, Mode=TwoWay, Source={x:Static m:AppSettings.Instance}}" />
+								<ToggleSwitch IsThreeState="False" IsChecked="{Binding SendMessageAfterDownload, Mode=TwoWay, Source={x:Static m:AppSettings.Instance}}"  HorizontalAlignment="Left"/>
 							</StackPanel>
 						</StackPanel>
 					</Expander.Content>
@@ -369,7 +369,13 @@
 					<TextBlock Text="{me:Resource Resources/Settings_About.Text}" FontSize="22" FontWeight="SemiBold"
                                Classes="SmallTopBottomMargin" />
 
-					<TextBlock Text="{Binding VersionDescription, Mode=OneWay}" FontSize="18" FontWeight="SemiBold" />
+					<Grid ColumnDefinitions="Auto,*" ColumnSpacing="16">
+						<Image Grid.Column="0" Source="{SvgImage ../Assets/OnionMedia_Icon_New.svg}" Width="72" Height="72" Stretch="Uniform" VerticalAlignment="Center"/>
+						<StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="4">
+							<TextBlock Text="OnionMedia X" FontSize="20" FontWeight="SemiBold"/>
+							<TextBlock Text="{Binding VersionDescription, Mode=OneWay}" FontSize="14" Opacity="0.7"/>
+						</StackPanel>
+					</Grid>
 
 					<TextBlock
                         Text="{me:Resource Resources/Settings_AboutDescription.Text}"
@@ -398,18 +404,11 @@
 					</WrapPanel>
 					<Border BorderBrush="{DynamicResource SystemAccentColor}" BorderThickness="1" CornerRadius="4">
 						<HyperlinkButton NavigateUri="{x:Static c:GlobalResources.LocalDonationUrl}"
-                                                  HorizontalAlignment="Stretch" HorizontalContentAlignment="Center">
+                                                  HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Padding="0,5">
 							<Label Content="{me:Resource SettingsPage/donateBtn.Content}" Foreground="{DynamicResource SystemAccentColor}"/>
 						</HyperlinkButton>
 					</Border>
 
-					<!-- HorizontalSpacing="40" VerticalSpacing="30" -->
-					<WrapPanel Orientation="Horizontal" MaxHeight="350"
-                               Classes="SmallTopMargin">
-						<Image Source="{SvgImage ../Assets/icon.svg}" Height="200" VerticalAlignment="Top"  Margin="0,0,40,30"/>
-						<Image Source="{SvgImage ../Assets/AGPLv3_Logo.svg}" Stretch="Uniform" MaxHeight="500" MinWidth="350"
-                               VerticalAlignment="Top" Margin="0,30,0,0" />
-					</WrapPanel>
 				</StackPanel>
 			</StackPanel>
 		</ScrollViewer>
@@ -420,7 +419,13 @@
 				<TextBlock Text="{me:Resource Resources/Settings_About.Text}" FontSize="22" FontWeight="SemiBold"
                            Classes="SmallTopBottomMargin"/>
 
-				<TextBlock Text="{Binding VersionDescription, Mode=OneWay}" FontSize="18" FontWeight="SemiBold" />
+				<Grid ColumnDefinitions="Auto,*" ColumnSpacing="16">
+					<Image Grid.Column="0" Source="{SvgImage ../Assets/OnionMedia_Icon_New.svg}" Width="72" Height="72" Stretch="Uniform" VerticalAlignment="Center"/>
+					<StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="4">
+						<TextBlock Text="OnionMedia X" FontSize="20" FontWeight="SemiBold"/>
+						<TextBlock Text="{Binding VersionDescription, Mode=OneWay}" FontSize="14" Opacity="0.7"/>
+					</StackPanel>
+				</Grid>
 
 				<TextBlock
                     Text="{me:Resource Resources/Settings_AboutDescription.Text}"
@@ -449,18 +454,11 @@
 				</WrapPanel>
 				<Border BorderBrush="{DynamicResource SystemAccentColor}" BorderThickness="1" CornerRadius="4">
 					<HyperlinkButton NavigateUri="{x:Static c:GlobalResources.LocalDonationUrl}"
-											  HorizontalAlignment="Stretch" HorizontalContentAlignment="Center">
+											  HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Padding="0,5">
 						<Label Content="{me:Resource SettingsPage/donateBtn.Content}" Foreground="{DynamicResource SystemAccentColor}"/>
 					</HyperlinkButton>
 				</Border>
 
-				<!-- HorizontalSpacing="40" VerticalSpacing="30"-->
-				<WrapPanel Orientation="Horizontal" MaxHeight="350"
-                           Classes="SmallTopMargin">
-					<Image Source="{SvgImage ../Assets/icon.svg}" Height="200" VerticalAlignment="Top" Margin="0,0,40,30"/>
-					<Image Source="{SvgImage ../Assets/AGPLv3_Logo.svg}" Stretch="Uniform" MaxHeight="500" MinWidth="350"
-                           VerticalAlignment="Top" Margin="0,30,0,0" />
-				</WrapPanel>
 			</StackPanel>
 		</ScrollViewer>
 	</Grid>

@@ -325,6 +325,13 @@
                                         </DataTemplate>
                                     </ListBox.ItemTemplate>
                                 </ListBox>
+
+                                <TextBlock Grid.Column="1" Grid.Row="1" Margin="20"
+                                           Text="{res:Resource DownloaderPage/addVideosOnLeft.Text}"
+                                           FontWeight="SemiBold" FontSize="18" TextTrimming="CharacterEllipsis"
+                                           TextAlignment="Center" VerticalAlignment="Center"
+                                           IsHitTestVisible="False"
+                                           IsVisible="{Binding QueueIsEmpty}" />
                             </Grid>
                         </Border>
 
@@ -405,7 +412,7 @@
                             <StackPanel x:Name="progressBarPanel" Grid.Column="1" VerticalAlignment="Center"
                                         IsVisible="{Binding DownloadFileCommand.IsRunning}">
                                 <TextBlock Text="{res:Resource DownloaderPage/progress.Text}" Margin="3" />
-                                <ProgressBar Margin="3" Value="{Binding DownloadProgress}" />
+                                <ProgressBar Margin="3" MinWidth="0" Value="{Binding DownloadProgress}" />
                             </StackPanel>
                         </Grid>
                     </StackPanel>
