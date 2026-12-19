@@ -33,49 +33,54 @@ namespace OnionMedia.Services
     {
         public async Task<string> ShowFolderPickerDialogAsync(DirectoryLocation location = DirectoryLocation.Home)
         {
-            OpenFolderDialog dlg = new();
-            dlg.Directory = DirectoryLocationToPathString(location);
-            return await dlg.ShowAsync(App.MainWindow);
+            var result = await App.MainWindow.StorageProvider.OpenFolderPickerAsync(new()
+            {
+                AllowMultiple = false,
+                SuggestedStartLocation = await GetStartFolderAsync(location)
+            });
+            return result?.Count > 0 ? result[0].Path.LocalPath : null;
         }
 
         public async Task<string> ShowSingleFilePickerDialogAsync(DirectoryLocation location = DirectoryLocation.Home)
-		{
-			var dirPath = await App.MainWindow.StorageProvider.TryGetFolderFromPathAsync(DirectoryLocationToPathString(location));
-			Debug.WriteLine(dirPath.Path);
-			Console.WriteLine(dirPath.Path);
-			try
+        {
+            var result = await App.MainWindow.StorageProvider.OpenFilePickerAsync(new()
             {
-                var result = await App.MainWindow.StorageProvider.OpenFilePickerAsync(new() {AllowMultiple = false, SuggestedStartLocation = dirPath, FileTypeFilter = new List<FilePickerFileType> {new("mediaFiles".GetLocalized()) {Patterns = new List<string> {"*.*"}}}});
-                if (result?.Any() is false) return null;
-                return result[0].Path.LocalPath;
-            }
-            catch (Exception e)
-            {
-                Console.WriteLine(e.Message);
-                throw;
-            }
+                AllowMultiple = false,
+                SuggestedStartLocation = await GetStartFolderAsync(location),
+                FileTypeFilter = new List<FilePickerFileType> {new("mediaFiles".GetLocalized()) {Patterns = new List<string> {"*.*"}}}
+            });
+            return result?.Count > 0 ? result[0].Path.LocalPath : null;
         }
 
         public async Task<string[]> ShowMultipleFilePickerDialogAsync(DirectoryLocation location = DirectoryLocation.Home)
         {
-	        var dirPath = await App.MainWindow.StorageProvider.TryGetFolderFromPathAsync(DirectoryLocationToPathString(location));
-            Debug.WriteLine(dirPath.Path);
-            Console.WriteLine(dirPath.Path);
+            var result = await App.MainWindow.StorageProvider.OpenFilePickerAsync(new()
+            {
+                AllowMultiple = true,
+                SuggestedStartLocation = await GetStartFolderAsync(location),
+                FileTypeFilter = new List<FilePickerFileType> {new("mediaFiles".GetLocalized()) {Patterns = new List<string> {"*.*"}}}
+            });
+            return result?.Count > 0 ? result.Select(r => r.Path.LocalPath).ToArray() : null;
+        }
+
+        private static async Task<IStorageFolder?> GetStartFolderAsync(DirectoryLocation location)
+        {
             try
             {
-                var result = await App.MainWindow.StorageProvider.OpenFilePickerAsync(new() {AllowMultiple = true, SuggestedStartLocation = dirPath, FileTypeFilter = new List<FilePickerFileType> {new("mediaFiles".GetLocalized()) {Patterns = new List<string> {"*.*"}}}});
-                return result?.Any() is true ? result.Select(r => r.Path.LocalPath).ToArray() : null;
+                string path = DirectoryLocationToPathString(location);
+                if (string.IsNullOrEmpty(path) || !System.IO.Directory.Exists(path))
+                    path = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
+                return await App.MainWindow.StorageProvider.TryGetFolderFromPathAsync(path);
             }
-            catch (Exception e)
+            catch
             {
-                Console.WriteLine(e.Message);
-                throw;
+                return null;
             }
         }
 
         public async Task<string?> ShowSaveFilePickerDialogAsync(string suggestedName, IDictionary<string, IEnumerable<string>> filetypeFilters, DirectoryLocation location = DirectoryLocation.Home)
         {
-            var dirPath = await App.MainWindow.StorageProvider.TryGetFolderFromPathAsync(DirectoryLocationToPathString(location));
+            var dirPath = await GetStartFolderAsync(location);
             var typefilters = filetypeFilters.Select(f => new FilePickerFileType(f.Key) { Patterns = f.Value.ToArray() }).ToList();
             FilePickerSaveOptions options = new()
             {

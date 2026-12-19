@@ -14,6 +14,8 @@
     <DefineConstants Condition="$(RuntimeIdentifier.StartsWith('osx')) or ($([MSBuild]::IsOSPlatform('OSX')) and '$(RuntimeIdentifier)' == '')">MAC</DefineConstants>
     <DefineConstants Condition="$(RuntimeIdentifier.StartsWith('linux')) or ($([MSBuild]::IsOSPlatform('Linux')) and '$(RuntimeIdentifier)' == '')">LINUX</DefineConstants>
     <DefineConstants Condition="'$(TargetFramework)' == 'netstandard2.0'">WEB</DefineConstants>
+    <MacArch Condition="'$(RuntimeIdentifier)' == 'osx-arm64' or ($([MSBuild]::IsOSPlatform('OSX')) and '$(RuntimeIdentifier)' == '' and '$([System.Runtime.InteropServices.RuntimeInformation]::OSArchitecture)' == 'Arm64')">arm64</MacArch>
+    <MacArch Condition="'$(RuntimeIdentifier)' == 'osx-x64' or ($([MSBuild]::IsOSPlatform('OSX')) and '$(RuntimeIdentifier)' == '' and '$([System.Runtime.InteropServices.RuntimeInformation]::OSArchitecture)' == 'X64')">x64</MacArch>
     <GenerateTargetFrameworkAttribute>false</GenerateTargetFrameworkAttribute>
     <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
     <ApplicationIcon>Assets\OnionMedia.ico</ApplicationIcon>
@@ -22,6 +24,8 @@
   <ItemGroup>
     <Folder Include="Platforms\Mac\Output\Data" />
     <Folder Include="Platforms\Mac\Output\ExternalBinaries" />
+    <Folder Include="Platforms\Mac\Output-x64\ExternalBinaries" />
+    <Folder Include="Platforms\Mac\Output-arm64\ExternalBinaries" />
     <Folder Include="Platforms\Windows\Output" />
     <AvaloniaResource Include="Assets\**" />
     <Folder Include="XamlDicts" />
@@ -285,6 +289,21 @@
 
     <None Remove="Platforms\Mac\Output\**\*" />
     <Content Include="Platforms\Mac\Output\**\*">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      <Link>%(RecursiveDir)\%(FileName)%(Extension)</Link>
+    </Content>
+  </ItemGroup>
+  <!--arch-specific ffmpeg/ffprobe binaries: only one of these two is included, based on $(MacArch) (see PropertyGroup above)-->
+  <ItemGroup Condition="$(DefineConstants.Contains('MAC')) and '$(MacArch)' == 'arm64'">
+    <None Remove="Platforms\Mac\Output-arm64\**\*" />
+    <Content Include="Platforms\Mac\Output-arm64\**\*">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      <Link>%(RecursiveDir)\%(FileName)%(Extension)</Link>
+    </Content>
+  </ItemGroup>
+  <ItemGroup Condition="$(DefineConstants.Contains('MAC')) and '$(MacArch)' == 'x64'">
+    <None Remove="Platforms\Mac\Output-x64\**\*" />
+    <Content Include="Platforms\Mac\Output-x64\**\*">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
       <Link>%(RecursiveDir)\%(FileName)%(Extension)</Link>
     </Content>

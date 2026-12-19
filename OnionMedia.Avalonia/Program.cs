@@ -28,14 +28,15 @@ namespace OnionMedia.Avalonia
         // SynchronizationContext-reliant code before AppMain is called: things aren't initialized
         // yet and stuff might break.
         [STAThread]
-        public static async Task Main(string[] args)
+        public static void Main(string[] args)
         {
             Ioc.Default.ConfigureServices(App.DefaultServiceProvider);
             IoC.Default.InitializeServices(App.DefaultServiceProvider);
             RegisterWindowsToastNotifications();
             GlobalFFOptions.Configure(options =>
                 options.BinaryFolder = IoC.Default.GetService<IPathProvider>().ExternalBinariesDir);
-            await App.DefaultServiceProvider.GetService<IFFmpegStartup>().InitializeFormatsAndCodecsAsync();
+            App.DefaultServiceProvider.GetService<IFFmpegStartup>().InitializeFormatsAndCodecsAsync()
+                .GetAwaiter().GetResult();
             BuildAvaloniaApp().StartWithClassicDesktopLifetime(args);
         }
 
