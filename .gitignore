@@ -404,3 +404,8 @@ ffprobe.exe
 ffplay.exe
 # Release builds
 dist/
+
+# yt-dlp/deno are downloaded at release build time (Packaging/macOS/fetch-binaries.sh)
+OnionMedia.Avalonia/Platforms/Mac/Output/ExternalBinaries/ffmpeg+yt-dlp/binaries/
+# Downloaded at release build time (Packaging/Linux/fetch-binaries.sh)
+OnionMedia.Avalonia/Platforms/Linux/Output/ExternalBinaries/ffmpeg+yt-dlp/binaries/

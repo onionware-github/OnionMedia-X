@@ -42,6 +42,14 @@ namespace OnionMedia.Core.Classes
 
 		public static readonly YoutubeClient youtube = new();
 
+		//yt-dlp looks up the deno JS runtime via PATH
+		static DownloaderMethods()
+		{
+			string binDir = pathProvider.ExternalBinariesDir.TrimEnd('/', '\\');
+			string path = Environment.GetEnvironmentVariable("PATH") ?? string.Empty;
+			Environment.SetEnvironmentVariable("PATH", binDir + Path.PathSeparator + path);
+		}
+
 		public static readonly YoutubeDL downloadClient = new(5)
 		{
 			FFmpegPath = pathProvider.FFmpegPath,

@@ -21,6 +21,7 @@ dotnet publish "$ROOT/OnionMedia.Avalonia" -c Release -r "$RID" \
 
 find "$WORK/publish" \( -name '*.pdb' -o -name '*.dSYM' \) -prune -exec rm -rf {} +
 cp -R "$WORK/publish/." "$APP/Contents/MacOS/"
+"$ROOT/Packaging/macOS/fetch-binaries.sh" "$RID" "$APP/Contents/MacOS/ExternalBinaries/ffmpeg+yt-dlp/binaries"
 sed "s/__VERSION__/$VERSION/g" "$ROOT/Packaging/macOS/Info.plist" > "$APP/Contents/Info.plist"
 
 ICONSET="$WORK/OnionMedia.iconset"
