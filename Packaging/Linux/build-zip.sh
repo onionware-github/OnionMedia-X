@@ -16,6 +16,7 @@ trap 'rm -rf "$WORK"' EXIT
 
 PKG="$WORK/publish"
 mkdir -p "$PKG" "$OUT"
+OUT="$(cd "$OUT" && pwd)"
 
 dotnet publish "$ROOT/OnionMedia.Avalonia" -c Release -r "$RID" \
     -p:AotBuild=true -p:IlcOptimizationPreference=Size -p:Version="$VERSION" -o "$WORK/build"
