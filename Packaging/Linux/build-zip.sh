@@ -21,7 +21,7 @@ OUT="$(cd "$OUT" && pwd)"
 dotnet publish "$ROOT/OnionMedia.Avalonia" -c Release -r "$RID" \
     -p:AotBuild=true -p:IlcOptimizationPreference=Size -p:Version="$VERSION" -o "$WORK/build"
 
-find "$WORK/build" -name '*.pdb' -delete
+find "$WORK/build" \( -name '*.pdb' -o -name '*.dbg' \) -delete
 cp -R "$WORK/build/." "$PKG/"
 "$ROOT/Packaging/Linux/fetch-binaries.sh" "$RID" "$PKG/ExternalBinaries/ffmpeg+yt-dlp/binaries"
 
