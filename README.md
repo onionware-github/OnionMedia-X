@@ -80,12 +80,7 @@ Gyan.dev: https://www.gyan.dev/ffmpeg/builds/#git-master-builds
 
 Btbn: https://github.com/BtbN/FFmpeg-Builds/releases
 
-For macOS, use a GPL static build with the matching architecture from ffmpeg.martin-riedl.de or osxexperts.net
-(both offer separate Intel/x64 and Apple Silicon/arm64 builds with libx264/libx265 and SHA256 checksums):
-
-Martin-Riedl.de: https://ffmpeg.martin-riedl.de/
-
-OSXExperts.net: https://www.osxexperts.net/
+For macOS, use a GPL static build with the matching architecture.
 
 Only the binaries folder matching the RuntimeIdentifier you build/publish with (``osx-x64`` or ``osx-arm64``)
 gets copied into the output; the other one is ignored, so app bundles stay architecture-specific and don't
@@ -99,6 +94,6 @@ ship an unnecessarily large universal binary.
 
     c) (Linux only) You also have to install "nscd", which is used for video trimming on downloads. Install it on your system, e.g. with ``sudo apt-get install nscd``
 
-3. Install dotnet-sdk-7.0 and run ``dotnet run`` in the "OnionMedia.Avalonia" folder (add ``-r osx-x64`` or ``-r osx-arm64`` on macOS to pick the right ffmpeg architecture; without an explicit RID it falls back to your current machine's architecture)
+3. Install dotnet-sdk-10.0 and run ``dotnet run`` in the "OnionMedia.Avalonia" folder (add ``-r osx-x64`` or ``-r osx-arm64`` on macOS to pick the right ffmpeg architecture; without an explicit RID it falls back to your current machine's architecture)
 
 4. (macOS/Apple Silicon only) If you keep the bundled x86_64 ffmpeg/ffprobe binaries instead of replacing them with a native arm64 build, install Rosetta 2 so they can run: ``softwareupdate --install-rosetta``
