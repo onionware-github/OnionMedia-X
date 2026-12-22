@@ -17,6 +17,7 @@ using Microsoft.Toolkit.Uwp.Notifications;
 using Avalonia.Controls.ApplicationLifetimes;
 using DesktopNotifications;
 using DesktopNotifications.FreeDesktop;
+using Avalonia.Wayland;
 #endif
 
 namespace OnionMedia.Avalonia
@@ -51,6 +52,7 @@ namespace OnionMedia.Avalonia
  new[] { Win32CompositionMode.WinUIComposition, Win32CompositionMode.DirectComposition, Win32CompositionMode.RedirectionSurface }
                 });
 #elif LINUX
+                .UseWaylandIfAvailable()
                 .SetupLinuxNotifications()
                 .With(new X11PlatformOptions
                 {
@@ -119,27 +121,35 @@ namespace OnionMedia.Avalonia
 
         public static AppBuilder SetupLinuxNotifications(this AppBuilder builder)
         {
-            INotificationManager manager;
-
-
-            var context = FreeDesktopApplicationContext.FromCurrentProcess();
-            manager = new FreeDesktopNotificationManager(context);
-
-            //Any better way of doing this?
-            manager.Initialize().GetAwaiter().GetResult();
-
-            builder.AfterSetup(b =>
+            try
             {
-                if (b.Instance.ApplicationLifetime is IControlledApplicationLifetime lifetime)
-                {
-                    lifetime.Exit += (s, e) => { manager.Dispose(); };
-                }
-            });
+                var context = FreeDesktopApplicationContext.FromCurrentProcess();
+                var manager = new FreeDesktopNotificationManager(context);
 
-            NotificationManager = manager;
+                //Any better way of doing this?
+                manager.Initialize().GetAwaiter().GetResult();
+
+                builder.AfterSetup(b =>
+                {
+                    if (b.Instance.ApplicationLifetime is IControlledApplicationLifetime lifetime)
+                    {
+                        lifetime.Exit += (s, e) => { manager.Dispose(); };
+                    }
+                });
+
+                NotificationManager = manager;
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"Notifications are unavailable: {ex.Message}");
+            }
 
             return builder;
         }
+
+        //Uses the native Wayland backend on Wayland sessions, otherwise Avalonia falls back to X11
+        public static AppBuilder UseWaylandIfAvailable(this AppBuilder builder)
+            => !string.IsNullOrEmpty(Environment.GetEnvironmentVariable("WAYLAND_DISPLAY")) ? builder.UseWayland() : builder;
     }
 #endif
 }

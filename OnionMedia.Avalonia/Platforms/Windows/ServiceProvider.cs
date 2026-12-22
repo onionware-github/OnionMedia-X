@@ -22,6 +22,7 @@ namespace OnionMedia.Avalonia;
 [Singleton(typeof(IDispatcherService), typeof(DispatcherService))]
 [Singleton(typeof(INetworkStatusService), typeof(NetworkStatusService))]
 [Singleton(typeof(IUrlService), typeof(UrlService))]
+[Singleton(typeof(IClipboardService), typeof(ClipboardService))]
 [Singleton(typeof(ITaskbarProgressService), typeof(TaskbarProgressService))]
 [Singleton(typeof(IToastNotificationService), typeof(ToastNotificationService))]
 [Singleton(typeof(IStringResourceService), Instance = nameof(JsonStringResourceService))]

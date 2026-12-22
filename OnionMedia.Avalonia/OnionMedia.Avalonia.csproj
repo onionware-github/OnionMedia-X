@@ -321,6 +321,7 @@
     </Content>
   </ItemGroup>
   <ItemGroup Condition="$(DefineConstants.Contains('LINUX'))">
+    <PackageReference Include="Avalonia.Wayland" Version="12.1.6" />
     <Compile Include="Platforms\Linux\**\*.cs" />
 
     <None Remove="Platforms\Linux\Output\**\*" />

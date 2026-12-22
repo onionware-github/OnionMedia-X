@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.Linq;
 using System.Text.Json;
+using System.Text.Json.Serialization;
 using System.IO;
 using Avalonia;
 using OnionMedia.Core.Models;
@@ -14,7 +15,7 @@ using OnionMedia.Core.Extensions;
 
 namespace OnionMedia.Avalonia.Linux.Services;
 
-sealed class ToastNotificationService : IToastNotificationService
+sealed partial class ToastNotificationService : IToastNotificationService
 {
     private INotificationManager? _notificationManager;
 
@@ -36,9 +37,9 @@ sealed class ToastNotificationService : IToastNotificationService
                 Buttons =
                 {
                     new("playFile".GetLocalized("Resources"),
-                        JsonSerializer.Serialize(new NotificationAction(new[] { filepath }, true))),
+                        JsonSerializer.Serialize(new NotificationAction(new[] { filepath }, true), NotificationJsonContext.Default.NotificationAction)),
                     new("openFolder".GetLocalized("Resources"),
-                        JsonSerializer.Serialize(new NotificationAction(new[] { filepath }, false)))
+                        JsonSerializer.Serialize(new NotificationAction(new[] { filepath }, false), NotificationJsonContext.Default.NotificationAction))
                 }
             });
         }
@@ -69,9 +70,9 @@ sealed class ToastNotificationService : IToastNotificationService
                 Buttons =
                 {
                     new("playFile".GetLocalized("Resources"),
-                        JsonSerializer.Serialize(new NotificationAction(new[] { path }, true))),
+                        JsonSerializer.Serialize(new NotificationAction(new[] { path }, true), NotificationJsonContext.Default.NotificationAction)),
                     new("openFolder".GetLocalized("Resources"),
-                        JsonSerializer.Serialize(new NotificationAction(new[] { path }, false)))
+                        JsonSerializer.Serialize(new NotificationAction(new[] { path }, false), NotificationJsonContext.Default.NotificationAction))
                 }
             });
         }
@@ -89,7 +90,7 @@ sealed class ToastNotificationService : IToastNotificationService
         if (files.Any())
         {
             notification.Buttons.Add(("openFolder".GetLocalized("Resources"),
-                JsonSerializer.Serialize(new NotificationAction(files, false))));
+                JsonSerializer.Serialize(new NotificationAction(files, false), NotificationJsonContext.Default.NotificationAction)));
         }
 
         try { _notificationManager?.ShowNotification(notification); }
@@ -98,11 +99,11 @@ sealed class ToastNotificationService : IToastNotificationService
 
     private void OnNotificationActivated(object? sender, NotificationActivatedEventArgs e)
     {
-        Debug.WriteLine(e.ActionId);
+        Console.WriteLine($"Notification action: {e.ActionId}");
         try
         {
-            var action = JsonSerializer.Deserialize<NotificationAction>(e.ActionId);
-            if (!(action.Files?.Length > 0)) return;
+            var action = JsonSerializer.Deserialize(e.ActionId, NotificationJsonContext.Default.NotificationAction);
+            if (action?.Files is not { Length: > 0 }) return;
 
             Console.WriteLine(action.Files[0]);
             //Open folder
@@ -114,11 +115,14 @@ sealed class ToastNotificationService : IToastNotificationService
 
             Process.Start("xdg-open", $"\"{action.Files[0]}\"");
         }
-        catch
+        catch (Exception ex)
         {
-            Debug.WriteLine("File opening aborted");
+            Console.WriteLine($"File opening aborted: {ex}");
         }
     }
 
     public record NotificationAction(string[] Files, bool OpenFileDirectly);
+ 
+    [JsonSerializable(typeof(NotificationAction))]
+    private sealed partial class NotificationJsonContext : JsonSerializerContext;
 }
