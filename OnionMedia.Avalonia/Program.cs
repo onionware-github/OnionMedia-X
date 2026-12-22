@@ -3,7 +3,6 @@ using System;
 using System.Diagnostics;
 using System.IO;
 using System.Threading.Tasks;
-using Avalonia.ReactiveUI;
 using CommunityToolkit.Mvvm.DependencyInjection;
 using FFMpegCore;
 using OnionMedia.Core;
@@ -18,6 +17,7 @@ using Microsoft.Toolkit.Uwp.Notifications;
 using Avalonia.Controls.ApplicationLifetimes;
 using DesktopNotifications;
 using DesktopNotifications.FreeDesktop;
+using Avalonia.Wayland;
 #endif
 
 namespace OnionMedia.Avalonia
@@ -28,14 +28,15 @@ namespace OnionMedia.Avalonia
         // SynchronizationContext-reliant code before AppMain is called: things aren't initialized
         // yet and stuff might break.
         [STAThread]
-        public static async Task Main(string[] args)
+        public static void Main(string[] args)
         {
             Ioc.Default.ConfigureServices(App.DefaultServiceProvider);
             IoC.Default.InitializeServices(App.DefaultServiceProvider);
             RegisterWindowsToastNotifications();
             GlobalFFOptions.Configure(options =>
                 options.BinaryFolder = IoC.Default.GetService<IPathProvider>().ExternalBinariesDir);
-            await App.DefaultServiceProvider.GetService<IFFmpegStartup>().InitializeFormatsAndCodecsAsync();
+            App.DefaultServiceProvider.GetService<IFFmpegStartup>().InitializeFormatsAndCodecsAsync()
+                .GetAwaiter().GetResult();
             BuildAvaloniaApp().StartWithClassicDesktopLifetime(args);
         }
 
@@ -47,16 +48,20 @@ namespace OnionMedia.Avalonia
 #if WINDOWS
                 .With(new Win32PlatformOptions
                 {
-                    UseWindowsUIComposition = true
-                })
+                    CompositionMode =
+ new[] { Win32CompositionMode.WinUIComposition, Win32CompositionMode.DirectComposition, Win32CompositionMode.RedirectionSurface }
+                });
 #elif LINUX
+                .UseWaylandIfAvailable()
                 .SetupLinuxNotifications()
                 .With(new X11PlatformOptions
                 {
                     UseDBusFilePicker = false //disables Portal filepickers from FreeDesktop
-                })
+                });
+#elif MAC
+                .With(new AvaloniaNativePlatformOptions { OverlayPopups = true })
+                .With(new global::Avalonia.Media.FontManagerOptions { DefaultFamilyName = "Helvetica Neue" });
 #endif
-                .UseReactiveUI();
 
 
         static void RegisterWindowsToastNotifications()
@@ -112,30 +117,39 @@ namespace OnionMedia.Avalonia
 #if LINUX
     public static class AppBuilderLinuxNotificationExtension
     {
+        public static INotificationManager? NotificationManager { get; private set; }
+
         public static AppBuilder SetupLinuxNotifications(this AppBuilder builder)
         {
-            INotificationManager manager;
-            var runtimeInfo = builder.RuntimePlatform.GetRuntimeInfo();
-
-
-            var context = FreeDesktopApplicationContext.FromCurrentProcess();
-            manager = new FreeDesktopNotificationManager(context);
-
-            //Any better way of doing this?
-            manager.Initialize().GetAwaiter().GetResult();
-
-            builder.AfterSetup(b =>
+            try
             {
-                if (b.Instance.ApplicationLifetime is IControlledApplicationLifetime lifetime)
-                {
-                    lifetime.Exit += (s, e) => { manager.Dispose(); };
-                }
-            });
+                var context = FreeDesktopApplicationContext.FromCurrentProcess();
+                var manager = new FreeDesktopNotificationManager(context);
 
-            AvaloniaLocator.CurrentMutable.Bind<INotificationManager>().ToConstant(manager);
+                //Any better way of doing this?
+                manager.Initialize().GetAwaiter().GetResult();
+
+                builder.AfterSetup(b =>
+                {
+                    if (b.Instance.ApplicationLifetime is IControlledApplicationLifetime lifetime)
+                    {
+                        lifetime.Exit += (s, e) => { manager.Dispose(); };
+                    }
+                });
+
+                NotificationManager = manager;
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"Notifications are unavailable: {ex.Message}");
+            }
 
             return builder;
         }
+
+        //Uses the native Wayland backend on Wayland sessions, otherwise Avalonia falls back to X11
+        public static AppBuilder UseWaylandIfAvailable(this AppBuilder builder)
+            => !string.IsNullOrEmpty(Environment.GetEnvironmentVariable("WAYLAND_DISPLAY")) ? builder.UseWayland() : builder;
     }
 #endif
 }

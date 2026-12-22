@@ -1,4 +1,4 @@
-﻿<ui:ContentDialog xmlns="https://github.com/avaloniaui"
+﻿<ui:FAContentDialog xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
@@ -8,14 +8,14 @@
              x:Class="OnionMedia.Avalonia.Views.Dialogs.LicensesDialog"
              CloseButtonText="OK">
     
-    <ui:ContentDialog.Title>
+    <ui:FAContentDialog.Title>
         <StackPanel Orientation="Horizontal" Spacing="10">
             <Button x:Name="backButton" Click="backButton_Click" CornerRadius="5">
-                <ui:SymbolIcon Symbol="Back"/>
+                <ui:FASymbolIcon Symbol="Back"/>
             </Button>
             <TextBlock Text="{markup:Resource LicenseDialogs/title.Text}" VerticalAlignment="Center" FontSize="16" FontWeight="Bold"/>
         </StackPanel>
-    </ui:ContentDialog.Title>
+    </ui:FAContentDialog.Title>
     
-    <ui:Frame x:Name="licenseNavFrame" Navigated="licenseNavFrame_Navigated"/>
-</ui:ContentDialog>
+    <ui:FAFrame x:Name="licenseNavFrame" Navigated="licenseNavFrame_Navigated"/>
+</ui:FAContentDialog>

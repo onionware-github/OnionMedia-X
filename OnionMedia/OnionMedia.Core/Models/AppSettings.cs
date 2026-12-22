@@ -42,15 +42,17 @@ namespace OnionMedia.Core.Models
             useHardwareAcceleratedEncoding = settingsService.GetSetting("useHardwareAcceleratedEncoding") as bool? ?? false;
             //TODO: Check which encoders are available on the system
             hardwareEncoder = ParseEnum<HardwareEncoder>(settingsService.GetSetting("hardwareEncoder"));
+            if (!GlobalResources.HardwareEncoders.Contains(hardwareEncoder.Value))
+                hardwareEncoder = GlobalResources.HardwareEncoders[0];
             autoSelectThreadsForConversion = settingsService.GetSetting("autoSelectThreadsForConversion") as bool? ?? true;
             maxThreadCountForConversion = settingsService.GetSetting("maxThreadCountForConversion") as int? ?? 1;
             ValidateSettingOrSetToDefault(ref maxThreadCountForConversion, val => val is > 0, 1);
             
             useFixedStoragePaths = settingsService.GetSetting("useFixedStoragePaths") as bool? ?? true;
-            convertedAudioSavePath = settingsService.GetSetting("convertedAudioSavePath") as string ?? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyMusic), "OnionMedia", "converted".GetLocalized());
-            convertedVideoSavePath = settingsService.GetSetting("convertedVideoSavePath") as string ?? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyVideos), "OnionMedia", "converted".GetLocalized());
-            downloadsAudioSavePath = settingsService.GetSetting("downloadsAudioSavePath") as string ?? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyMusic), "OnionMedia", "downloaded".GetLocalized());
-            downloadsVideoSavePath = settingsService.GetSetting("downloadsVideoSavePath") as string ?? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyVideos), "OnionMedia", "downloaded".GetLocalized());
+            convertedAudioSavePath = settingsService.GetSetting("convertedAudioSavePath") as string ?? Path.Combine(GetDefaultMusicFolder(), "OnionMedia", "converted".GetLocalized());
+            convertedVideoSavePath = settingsService.GetSetting("convertedVideoSavePath") as string ?? Path.Combine(GetDefaultVideosFolder(), "OnionMedia", "converted".GetLocalized());
+            downloadsAudioSavePath = settingsService.GetSetting("downloadsAudioSavePath") as string ?? Path.Combine(GetDefaultMusicFolder(), "OnionMedia", "downloaded".GetLocalized());
+            downloadsVideoSavePath = settingsService.GetSetting("downloadsVideoSavePath") as string ?? Path.Combine(GetDefaultVideosFolder(), "OnionMedia", "downloaded".GetLocalized());
             convertedFilenameSuffix = Regex.Replace(settingsService.GetSetting("convertedFilenameSuffix") as string ?? string.Empty, GlobalResources.INVALIDFILENAMECHARACTERSREGEX, string.Empty);
             sendMessageAfterConversion = settingsService.GetSetting("sendMessageAfterConversion") as bool? ?? true;
             sendMessageAfterDownload = settingsService.GetSetting("sendMessageAfterDownload") as bool? ?? true;
@@ -88,6 +90,38 @@ namespace OnionMedia.Core.Models
         private readonly ISettingsService settingsService = IoC.Default.GetService<ISettingsService>();
 
         public static AppSettings Instance { get; } = new AppSettings();
+
+        /// <summary>
+        /// Gets the default folder for videos. On Windows, this is the "Videos" special folder.
+        /// On macOS and Linux, <see cref="Environment.SpecialFolder.MyVideos"/> is not implemented
+        /// by .NET and returns an empty string, so a "Movies"/"Videos" folder inside the user's
+        /// home directory is used as a fallback instead.
+        /// </summary>
+        private static string GetDefaultVideosFolder()
+        {
+            string path = Environment.GetFolderPath(Environment.SpecialFolder.MyVideos);
+            if (!path.IsNullOrEmpty())
+                return path;
+
+            string home = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
+            return Path.Combine(home, OperatingSystem.IsMacOS() ? "Movies" : "Videos");
+        }
+
+        /// <summary>
+        /// Gets the default folder for music. On Windows, this is the "Music" special folder.
+        /// On some platforms <see cref="Environment.SpecialFolder.MyMusic"/> may not be implemented
+        /// by .NET and returns an empty string, so a "Music" folder inside the user's home
+        /// directory is used as a fallback instead.
+        /// </summary>
+        private static string GetDefaultMusicFolder()
+        {
+            string path = Environment.GetFolderPath(Environment.SpecialFolder.MyMusic);
+            if (!path.IsNullOrEmpty())
+                return path;
+
+            string home = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
+            return Path.Combine(home, "Music");
+        }
         public static VideoAddMode[] VideoAddModes { get; } = Enum.GetValues<VideoAddMode>().ToArray();
         public static StartPageType[] StartPageTypes { get; } = Enum.GetValues<StartPageType>().ToArray();
         public static ThemeType[] ThemeTypes { get; } = Enum.GetValues<ThemeType>().ToArray();
@@ -367,7 +401,9 @@ namespace OnionMedia.Core.Models
         [Display(Name = "AMD AMF")]
         AMD_AMF,
         [Display(Name = "NVIDIA NVENC")]
-        Nvidia_NVENC
+        Nvidia_NVENC,
+        [Display(Name = "Apple VideoToolbox")]
+        Apple_VideoToolbox
     }
 
     public enum PathType

@@ -298,15 +298,15 @@ namespace OnionMedia.Core.Models
         /// <returns>The software-encoded equivalent of the codec.</returns>
         private static string HardwareToSoftwareEncoder(string hardwareEncoder) => hardwareEncoder switch
         {
-            "h264_nvenc" or "h264_qsv" or "h264_amf" => "libx264",
-            "hevc_nvenc" or "hevc_qsv" or "hevc_amf" => "libx265",
+            "h264_nvenc" or "h264_qsv" or "h264_amf" or "h264_videotoolbox" => "libx264",
+            "hevc_nvenc" or "hevc_qsv" or "hevc_amf" or "hevc_videotoolbox" => "libx265",
             _ => hardwareEncoder
         };
 
         //TODO: Change to string.EndsWith("qsv" || "nvenc" || "amf")?
         private static bool IsHardwareAcceleratedCodec(string videoCodec)
-            => videoCodec is "h264_nvenc" or "h264_qsv" or "h264_amf"
-            or "hevc_nvenc" or "hevc_qsv" or "hevc_amf";
+            => videoCodec is "h264_nvenc" or "h264_qsv" or "h264_amf" or "h264_videotoolbox"
+            or "hevc_nvenc" or "hevc_qsv" or "hevc_amf" or "hevc_videotoolbox";
 
         public async Task ShowToastAsync(string filePath)
         {

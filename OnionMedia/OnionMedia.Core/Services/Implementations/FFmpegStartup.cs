@@ -28,6 +28,10 @@ public sealed class FFmpegStartup : IFFmpegStartup
     }
     private readonly IPathProvider pathProvider;
 
+    //Caches created by an older, stricter parser contain codecs with encoders in the description but an empty encoder list
+    private static bool HasUnparsedEncoders(FFmpegCodecConfig codecs)
+        => codecs.Videocodecs.Concat(codecs.Audiocodecs).Any(c => c.Encoders.Length == 0 && c.Description.Contains("(encoders:"));
+
     public async Task InitializeFormatsAndCodecsAsync()
     {
         byte[] hash;
@@ -44,14 +48,14 @@ public sealed class FFmpegStartup : IFFmpegStartup
             try
             {
                 //Try to read from codecs.json file
-                codecs = JsonSerializer.Deserialize<FFmpegCodecConfig>(File.ReadAllText(Path.Combine(pathProvider.InstallPath, "Data", "codecs.json")));
-                GlobalResources.FFmpegCodecs = codecs.FFmpegHash.SequenceEqual(hash) ? codecs : throw new Exception();
+                codecs = JsonSerializer.Deserialize(File.ReadAllText(Path.Combine(pathProvider.InstallPath, "Data", "codecs.json")), OnionMediaJsonContext.Default.FFmpegCodecConfig);
+                GlobalResources.FFmpegCodecs = codecs.FFmpegHash.SequenceEqual(hash) && !HasUnparsedEncoders(codecs) ? codecs : throw new Exception();
             }
             catch
             {
                 //When something goes wrong while deserializing the file, look at the LocalCache Directory
-                codecs = JsonSerializer.Deserialize<FFmpegCodecConfig>(await File.ReadAllTextAsync(serializedCodecsPath));
-                GlobalResources.FFmpegCodecs = codecs.FFmpegHash.SequenceEqual(hash) ? codecs : throw new Exception();
+                codecs = JsonSerializer.Deserialize(await File.ReadAllTextAsync(serializedCodecsPath), OnionMediaJsonContext.Default.FFmpegCodecConfig);
+                GlobalResources.FFmpegCodecs = codecs.FFmpegHash.SequenceEqual(hash) && !HasUnparsedEncoders(codecs) ? codecs : throw new Exception();
             }
         }
         catch
@@ -59,7 +63,7 @@ public sealed class FFmpegStartup : IFFmpegStartup
             //When no (valid) file was found, generate a new one in the LocalCache Directory
             GlobalResources.FFmpegCodecs = new FFmpegCodecConfig(FFmpegCodec.GetEncodableVideoCodecs(), FFmpegCodec.GetEncodableAudioCodecs(), FFMpeg.GetContainerFormats().Where(f => f.MuxingSupported).Select(f => new FFmpegContainerFormat(f.Name, f.Description)), hash);
             Directory.CreateDirectory(pathProvider.LocalCache);
-            File.WriteAllText(serializedCodecsPath, JsonSerializer.Serialize(GlobalResources.FFmpegCodecs));
+            File.WriteAllText(serializedCodecsPath, JsonSerializer.Serialize(GlobalResources.FFmpegCodecs, OnionMediaJsonContext.Default.FFmpegCodecConfig));
         }
     }
 }

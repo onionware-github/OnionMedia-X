@@ -72,16 +72,28 @@ Build:
 1. Download ffmpeg+ffprobe (GPL version with libx264) for your target system and paste the files in the correct folder to replace the placeholder files:
 (Windows: OnionMedia.Avalonia/Platforms/Windows/Output/ExternalBinaries/binaries/ffmpeg+yt-dlp/)
 (Linux: OnionMedia.Avalonia/Platforms/Linux/Output/ExternalBinaries/binaries/ffmpeg+yt-dlp/)
+(macOS Intel/x64: OnionMedia.Avalonia/Platforms/Mac/Output-x64/ExternalBinaries/ffmpeg+yt-dlp/binaries/)
+(macOS Apple Silicon/arm64: OnionMedia.Avalonia/Platforms/Mac/Output-arm64/ExternalBinaries/ffmpeg+yt-dlp/binaries/)
 Download from gyan.dev or Btbn, be sure to use the gpl/full versions. Current ffmpeg version: 6.0
 
 Gyan.dev: https://www.gyan.dev/ffmpeg/builds/#git-master-builds
 
 Btbn: https://github.com/BtbN/FFmpeg-Builds/releases
 
-2. (Linux only)
+For macOS, use a GPL static build with the matching architecture.
+
+Only the binaries folder matching the RuntimeIdentifier you build/publish with (``osx-x64`` or ``osx-arm64``)
+gets copied into the output; the other one is ignored, so app bundles stay architecture-specific and don't
+ship an unnecessarily large universal binary.
+
+2. (Linux and macOS only)
 
     a) In this folder, you can find the executable binary files. You have to give them execution permissions with ``chmod +x <path>``
 
-    b) You also have to install "nscd", which is used for video trimming on downloads. Install it on your system, e.g. with ``sudo apt-get install nscd``
+    b) (macOS only) Remove the quarantine flag so Gatekeeper doesn't block the downloaded binaries: ``xattr -dr com.apple.quarantine <path-to-binaries-folder>``
 
-3. Install dotnet-sdk-7.0 and run ``dotnet run`` in the "OnionMedia.Avalonia" folder
+    c) (Linux only) You also have to install "nscd", which is used for video trimming on downloads. Install it on your system, e.g. with ``sudo apt-get install nscd``
+
+3. Install dotnet-sdk-10.0 and run ``dotnet run`` in the "OnionMedia.Avalonia" folder (add ``-r osx-x64`` or ``-r osx-arm64`` on macOS to pick the right ffmpeg architecture; without an explicit RID it falls back to your current machine's architecture)
+
+4. (macOS/Apple Silicon only) If you keep the bundled x86_64 ffmpeg/ffprobe binaries instead of replacing them with a native arm64 build, install Rosetta 2 so they can run: ``softwareupdate --install-rosetta``

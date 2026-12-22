@@ -13,10 +13,10 @@ using OnionMedia.Avalonia.Views.Dialogs.LicenseDialogPages;
 
 namespace OnionMedia.Avalonia.Views.Dialogs;
 
-public partial class LicensesDialog : ContentDialog, IStyleable
+public partial class LicensesDialog : FAContentDialog
 {
-    Type IStyleable.StyleKey => typeof(ContentDialog);
-    private Frame NavFrame => this.FindControl<Frame>("licenseNavFrame");
+    protected override Type StyleKeyOverride => typeof(FAContentDialog);
+    private FAFrame NavFrame => this.FindControl<FAFrame>("licenseNavFrame");
     private LicenseDialogState state;
     
     public LicensesDialog()
@@ -27,7 +27,7 @@ public partial class LicensesDialog : ContentDialog, IStyleable
         {
             if (e.PropertyName == nameof(state.SelectedLibrary))
                 NavFrame.Navigate(typeof(LicensesInfoPage), null,
-                    new SlideNavigationTransitionInfo() { Effect = SlideNavigationTransitionEffect.FromRight });
+                    new FASlideNavigationTransitionInfo() { Effect = FASlideNavigationTransitionEffect.FromRight });
         };
         NavFrame.Navigate(typeof(LicensesListPage));
     }
@@ -37,7 +37,7 @@ public partial class LicensesDialog : ContentDialog, IStyleable
         AvaloniaXamlLoader.Load(this);
     }
 
-    private void licenseNavFrame_Navigated(object sender, NavigationEventArgs e)
+    private void licenseNavFrame_Navigated(object sender, FANavigationEventArgs e)
     {
         var back_btn = this.FindControl<Button>("backButton");
         if (back_btn is null) return;

@@ -6,7 +6,7 @@ using System.Linq;
 using System.Text.RegularExpressions;
 using System.Threading;
 using System.Threading.Tasks;
-using Newtonsoft.Json;
+using System.Text.Json;
 using YoutubeDLSharp.Helpers;
 using YoutubeDLSharp.Metadata;
 using YoutubeDLSharp.Options;
@@ -129,7 +129,7 @@ namespace YoutubeDLSharp
 			opts.FlatPlaylist = flat;
 			VideoData videoData = null;
 			var process = new YoutubeDLProcess(YoutubeDLPath);
-			process.OutputReceived += (o, e) => videoData = ApplyMissingDataFromEntries(JsonConvert.DeserializeObject<VideoData>(e.Data));
+			process.OutputReceived += (o, e) => videoData = ApplyMissingDataFromEntries(JsonSerializer.Deserialize(e.Data, YoutubeDLSharpJsonContext.Default.VideoData));
 			(int code, string[] errors) = await runner.RunThrottled(process, new[] { url }, opts, ct);
 			return new RunResult<VideoData>(code == 0, errors, videoData);
 		}

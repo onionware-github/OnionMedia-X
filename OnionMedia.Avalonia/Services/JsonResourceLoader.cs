@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
@@ -76,7 +76,7 @@ sealed class JsonResourceLoader : IStringResourceService
             using (var sr = File.OpenText(file))
                 json = sr.ReadToEnd();
 
-            var fileResources = JsonSerializer.Deserialize<Dictionary<string, string>>(json);
+            var fileResources = JsonSerializer.Deserialize(json, OnionMedia.Core.OnionMediaJsonContext.Default.DictionaryStringString);
             string resourceFileName = Path.GetFileNameWithoutExtension(file);
             targetDict.Add(resourceFileName, fileResources);
         }

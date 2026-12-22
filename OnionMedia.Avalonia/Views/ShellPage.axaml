@@ -1,4 +1,4 @@
-﻿<UserControl xmlns="https://github.com/avaloniaui"
+<UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
@@ -12,7 +12,7 @@
              x:DataType="views:ShellPage"
              x:CompileBindings="True">
     <Grid>
-        <controls:NavigationView
+        <controls:FANavigationView
         x:Name="navigationView"
         IsBackButtonVisible="False"
         IsPaneOpen="False"
@@ -21,46 +21,46 @@
         ExpandedModeThresholdWidth="1280"
         DisplayModeChanged="NavigationView_OnDisplayModeChanged"
         SelectionChanged="NavigationView_OnSelectionChanged"
-        Header="{ReflectionBinding #navigationView.SelectedItem.Content}">
-                <controls:NavigationView.MenuItems>
+        Header="{Binding #navigationView.((controls:FANavigationViewItem)SelectedItem).Content}">
+                <controls:FANavigationView.MenuItems>
                     <!--
             TODO WTS: Change the symbols for each item as appropriate for your app
             More on Segoe UI Symbol icons: https://docs.microsoft.com/windows/uwp/style/segoe-ui-symbol-font
             Or to use an IconElement instead of a Symbol see https://github.com/Microsoft/WindowsTemplateStudio/blob/release/docs/UWP/projectTypes/navigationpane.md
             Edit String/en-US/Resources.resw: Add a menu item title for each page
             -->
-                    <controls:NavigationViewItem x:Name="MediaPageItem" Content="{res:Resource Resources/Shell_Media.Content}" IconSource="Play"/>
-                    <controls:NavigationViewItem x:Name="DownloaderPageItem" Content="{res:Resource Resources/Shell_YouTubeDownloader.Content}" IconSource="Download"/>
+                    <controls:FANavigationViewItem x:Name="MediaPageItem" Content="{res:Resource Resources/Shell_Media.Content}" IconSource="Play"/>
+                    <controls:FANavigationViewItem x:Name="DownloaderPageItem" Content="{res:Resource Resources/Shell_YouTubeDownloader.Content}" IconSource="Download"/>
                     <!-- <NavigationViewItem Content="{Resource Resources/Shell_Playlists.Content}" Icon="List" helpers:NavHelper.NavigateTo="OnionMedia.Core.ViewModels.PlaylistsViewModel" /> -->
-                </controls:NavigationView.MenuItems>
-                <controls:NavigationView.HeaderTemplate>
+                </controls:FANavigationView.MenuItems>
+                <controls:FANavigationView.HeaderTemplate>
                     <DataTemplate>
                         <Grid HorizontalAlignment="Stretch" VerticalAlignment="Stretch">
-                            <TextBlock HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,30" Text="{ReflectionBinding #navigationView.SelectedItem.Content}" Classes="TitleTextBlockStyle"/>
+                            <TextBlock HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,30" Text="{Binding #navigationView.((controls:FANavigationViewItem)SelectedItem).Content}" Classes="TitleTextBlockStyle"/>
                             <Button Click="ShutdownBtn_OnClick" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="20,0" IsVisible="{Binding #shell.ShowHeaderPowerButton, Mode=OneWay}">
-                                <controls:FontIcon FontFamily="{StaticResource SymbolThemeFontFamily}" Glyph="{Binding #shell.Glyph, Mode=OneWay}" Foreground="{Binding #shell.Brush, Mode=OneWay}"/>
+                                <controls:FAFontIcon FontFamily="{StaticResource SymbolThemeFontFamily}" Glyph="{Binding #shell.Glyph, Mode=OneWay}" Foreground="{Binding #shell.Brush, Mode=OneWay}"/>
                             </Button>
                         </Grid>
                     </DataTemplate>
-                </controls:NavigationView.HeaderTemplate>
-                    <controls:Frame x:Name="shellFrame" />
-                    <controls:NavigationView.PaneFooter>
-                        <controls:NavigationViewItem Tapped="ShutdownBtn_OnTap" IsVisible="{Binding !#shell.ShowHeaderPowerButton}">
-                            <controls:NavigationViewItem.IconSource>
-                                <controls:FontIconSource FontFamily="{StaticResource SymbolThemeFontFamily}" Glyph="{Binding #shell.Glyph, Mode=OneWay}" Foreground="{Binding #shell.Brush, Mode=OneWay}"/>
-                            </controls:NavigationViewItem.IconSource>
-                        </controls:NavigationViewItem>
-                    </controls:NavigationView.PaneFooter>
-            </controls:NavigationView>
+                </controls:FANavigationView.HeaderTemplate>
+                    <controls:FAFrame x:Name="shellFrame" />
+                    <controls:FANavigationView.PaneFooter>
+                        <controls:FANavigationViewItem Tapped="ShutdownBtn_OnTap" IsVisible="{Binding !#shell.ShowHeaderPowerButton}">
+                            <controls:FANavigationViewItem.IconSource>
+                                <controls:FAFontIconSource FontFamily="{StaticResource SymbolThemeFontFamily}" Glyph="{Binding #shell.Glyph, Mode=OneWay}" Foreground="{Binding #shell.Brush, Mode=OneWay}"/>
+                            </controls:FANavigationViewItem.IconSource>
+                        </controls:FANavigationViewItem>
+                    </controls:FANavigationView.PaneFooter>
+            </controls:FANavigationView>
         
-        <controls:TeachingTip x:Name="shutdownFlyout"
+        <controls:FATeachingTip x:Name="shutdownFlyout"
                               Title="{res:Resource shutdownFlyout.Title}"
                               ActionButtonContent="{res:Resource shutdownFlyout.ActionButtonContent}"
                               IsOpen="{Binding #shell.ShutdownTipIsOpen, Mode=TwoWay}"
                               PreferredPlacement="BottomLeft"
                               ActionButtonClick="ShutdownFlyout_OnActionButtonClick"
                               CloseButtonClick="ShutdownFlyout_OnCloseButtonClick">
-            <controls:TeachingTip.Content>
+            <controls:FATeachingTip.Content>
                 <StackPanel x:Name="powerFlyoutPanel">
                     <ComboBox x:Name="actionSelector" Margin="0,10" ItemsSource="{Binding #shell.PowerOptions}" SelectedItem="{Binding #shell.SelectedPowerOption, Mode=TwoWay}">
                         <ComboBox.ItemTemplate>
@@ -73,7 +73,7 @@
                         <TextBlock Text="{res:Resource executeOnErrors.Content}" TextWrapping="Wrap"/>
                     </CheckBox>
                 </StackPanel>
-            </controls:TeachingTip.Content>
-        </controls:TeachingTip>
+            </controls:FATeachingTip.Content>
+        </controls:FATeachingTip>
     </Grid>
 </UserControl>

@@ -17,7 +17,10 @@ namespace OnionMedia.Core
     {
         private static readonly IPathProvider pathProvider = IoC.Default.GetService<IPathProvider>() ?? throw new ArgumentNullException();
 
-        public static HardwareEncoder[] HardwareEncoders { get; } = Enum.GetValues<HardwareEncoder>();
+        public static HardwareEncoder[] HardwareEncoders { get; } = OperatingSystem.IsMacOS()
+            ? [HardwareEncoder.Apple_VideoToolbox]
+            : Enum.GetValues<HardwareEncoder>().Where(e => e != HardwareEncoder.Apple_VideoToolbox).ToArray();
+        public static bool HasMultipleHardwareEncoders => HardwareEncoders.Length > 1;
         public static AudioConversionFormat[] AudioConversionFormats { get; } = Enum.GetValues<AudioConversionFormat>().Take(Range.StartAt(2)).ToArray();
 
         public static LibraryInfo[] LibraryLicenses { get; } = IoC.Default.GetService<IDataCollectionProvider<LibraryInfo>>().GetItems();

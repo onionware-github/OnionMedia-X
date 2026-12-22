@@ -7,6 +7,8 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Controls.Primitives;
+using Avalonia.Input;
+using Avalonia.Platform.Storage;
 using Avalonia.Interactivity;
 using Avalonia.Markup.Xaml;
 using Avalonia.Threading;
@@ -42,18 +44,18 @@ public partial class MediaPage : UserControl, INotifyPropertyChanged
         };
     }
 
-    protected override void OnLoaded()
+    protected override void OnLoaded(RoutedEventArgs e)
     {
-        base.OnLoaded();
+        base.OnLoaded(e);
         if (Application.Current.ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
             desktop.MainWindow.SizeChanged += UpdateSizeStyle;
-        this.FindControl<NumberBox>("audioBitrateBox").NumberFormatter = NumberboxBitrateFormatter;
-        this.FindControl<NumberBox>("videoBitrateBox").NumberFormatter = NumberboxBitrateFormatter;
+        this.FindControl<FANumberBox>("audioBitrateBox").NumberFormatter = NumberboxBitrateFormatter;
+        this.FindControl<FANumberBox>("videoBitrateBox").NumberFormatter = NumberboxBitrateFormatter;
     }
 
-    protected override void OnUnloaded()
+    protected override void OnUnloaded(RoutedEventArgs e)
     {
-        base.OnUnloaded();
+        base.OnUnloaded(e);
         if (Application.Current.ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
             desktop.MainWindow.SizeChanged -= UpdateSizeStyle;
     }
@@ -61,13 +63,40 @@ public partial class MediaPage : UserControl, INotifyPropertyChanged
     private void InitializeComponent()
     {
         AvaloniaXamlLoader.Load(this);
+        var mediaList = this.FindControl<ListBox>("mediaList")!;
+        mediaList.AddHandler(DragDrop.DragOverEvent, MediaList_DragOver);
+        mediaList.AddHandler(DragDrop.DropEvent, MediaList_Drop);
     }
+
+    private bool CanAcceptFiles => ViewModel is { AddFileCommand.IsRunning: false, StartConversionCommand.IsRunning: false };
+
+    private void MediaList_DragOver(object? sender, DragEventArgs e)
+    {
+        e.DragEffects = CanAcceptFiles && e.DataTransfer.Contains(DataFormat.File) ? DragDropEffects.Copy : DragDropEffects.None;
+        e.Handled = true;
+    }
+
+    private async void MediaList_Drop(object? sender, DragEventArgs e)
+    {
+        e.Handled = true;
+        if (!CanAcceptFiles) return;
+        var paths = e.DataTransfer.TryGetFiles()?.OfType<IStorageFile>().Select(f => f.TryGetLocalPath()).OfType<string>().ToArray();
+        if (paths is { Length: > 0 })
+            await ViewModel!.AddFilesAsync(paths);
+    }
+
+#if MAC
+    // The permanently open sidebar takes space away from the page
+    private const double SidebarWidth = 220;
+#else
+    private const double SidebarWidth = 0;
+#endif
 
     public bool SmallWindowStyle { get; set; }
 
     private void UpdateSizeStyle(object? sender, SizeChangedEventArgs e)
     {
-        SmallWindowStyle = e.NewSize.Width < 750;
+        SmallWindowStyle = e.NewSize.Width - SidebarWidth < 750;
         PropertyChanged?.Invoke(this, new(nameof(SmallWindowStyle)));
     }
     

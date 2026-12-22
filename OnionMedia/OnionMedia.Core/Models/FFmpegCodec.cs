@@ -55,7 +55,7 @@ namespace OnionMedia.Core.Models
                 string description = new(codecdesc.TakeWhile(c => c != '\n').ToArray());
                 if (encodersmatch.Success && encodersmatch.Groups[1].Success)
                 {
-                    encoders = encodersmatch.Groups[1].Value.Split(' ');
+                    encoders = encodersmatch.Groups[1].Value.Split(' ', StringSplitOptions.RemoveEmptyEntries);
                     description = description.Replace(encodersmatch.Value, string.Empty);
                 }
                 else
@@ -75,7 +75,7 @@ namespace OnionMedia.Core.Models
         const string GETVIDEOCODECSREGEX = @"^\s*.EV... ([A-Za-z0-9_]+)\s+(.+)$";
         const string GETAUDIOCODECSREGEX = @"^\s*.EA... ([A-Za-z0-9_]+)\s+(.+)$";
 
-        const string GETENCODERSREGEX = @"[(]encoders: ([A-Za-z0-9-_\s]*) [)]";
-        const string GETDECODERSREGEX = @"[(]decoders: ([A-Za-z0-9-_\s]*) [)]";
+        const string GETENCODERSREGEX = @"[(]encoders: ([A-Za-z0-9-_\s]*?)\s*[)]";
+        const string GETDECODERSREGEX = @"[(]decoders: ([A-Za-z0-9-_\s]*?)\s*[)]";
     }
 }

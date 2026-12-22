@@ -2,7 +2,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
-using Tmds.DBus;
+using Tmds.DBus.Protocol;
 
 namespace DesktopNotifications.FreeDesktop
 {
@@ -11,13 +11,11 @@ namespace DesktopNotifications.FreeDesktop
         private readonly FreeDesktopApplicationContext _appContext;
         private const string NotificationsService = "org.freedesktop.Notifications";
 
-        private static readonly ObjectPath NotificationsPath = new ObjectPath("/org/freedesktop/Notifications");
+        private const string NotificationsPath = "/org/freedesktop/Notifications";
         private readonly Dictionary<uint, Notification> _activeNotifications;
-        private Connection? _connection;
+        private DBusConnection? _connection;
         private IDisposable? _notificationActionSubscription;
         private IDisposable? _notificationCloseSubscription;
-
-        private IFreeDesktopNotificationsProxy? _proxy;
 
         /// <summary>
         /// 
@@ -42,28 +40,40 @@ namespace DesktopNotifications.FreeDesktop
 
         public async Task Initialize()
         {
-            _connection = Connection.Session;
+            _connection = DBusConnection.Session;
 
-            await _connection.ConnectAsync();
+            await _connection.ConnectAsync().ConfigureAwait(false);
 
-            _proxy = _connection.CreateProxy<IFreeDesktopNotificationsProxy>(
-                NotificationsService,
-                NotificationsPath
-            );
+            _notificationActionSubscription = await _connection.WatchSignalAsync(
+                NotificationsService, NotificationsPath, NotificationsService, "ActionInvoked",
+                (Message message, object? _) =>
+                {
+                    var reader = message.GetBodyReader();
+                    return (id: reader.ReadUInt32(), actionKey: reader.ReadString());
+                },
+                (Exception? ex, (uint id, string actionKey) e) =>
+                {
+                    if (ex == null) OnNotificationActionInvoked(e);
+                },
+                null, false, ObserverFlags.None).ConfigureAwait(false);
 
-            _notificationActionSubscription = await _proxy.WatchActionInvokedAsync(
-                OnNotificationActionInvoked,
-                OnNotificationActionInvokedError
-            );
-            _notificationCloseSubscription = await _proxy.WatchNotificationClosedAsync(
-                OnNotificationClosed,
-                OnNotificationClosedError
-            );
+            _notificationCloseSubscription = await _connection.WatchSignalAsync(
+                NotificationsService, NotificationsPath, NotificationsService, "NotificationClosed",
+                (Message message, object? _) =>
+                {
+                    var reader = message.GetBodyReader();
+                    return (id: reader.ReadUInt32(), reason: reader.ReadUInt32());
+                },
+                (Exception? ex, (uint id, uint reason) e) =>
+                {
+                    if (ex == null) OnNotificationClosed(e);
+                },
+                null, false, ObserverFlags.None).ConfigureAwait(false);
         }
 
         public async Task ShowNotification(Notification notification, DateTimeOffset? expirationTime = null)
         {
-            if (_connection == null || _proxy == null)
+            if (_connection == null)
             {
                 throw new InvalidOperationException("Not connected. Call Initialize() first.");
             }
@@ -74,18 +84,48 @@ namespace DesktopNotifications.FreeDesktop
             }
 
             var duration = expirationTime - DateTimeOffset.Now;
-            var actions = GenerateActions(notification);
+            var actions = GenerateActions(notification).ToArray();
 
-            var id = await _proxy.NotifyAsync(
-                _appContext.Name,
-                0,
-                _appContext.AppIcon ?? string.Empty,
-                notification.Title ?? throw new ArgumentException(),
-                notification.Body ?? throw new ArgumentException(),
-                actions.ToArray(),
-                new Dictionary<string, object> {{"urgency", 1}},
-                duration?.Milliseconds ?? 0
-            ).ConfigureAwait(false);
+            var title = notification.Title ?? throw new ArgumentException();
+            var body = notification.Body ?? throw new ArgumentException();
+            var appName = _appContext.Name;
+            var appIcon = _appContext.AppIcon ?? string.Empty;
+            var timeout = duration?.Milliseconds ?? 0;
+            var connection = _connection;
+
+            MessageBuffer CreateMessage()
+            {
+                var writer = connection.GetMessageWriter();
+                writer.WriteMethodCallHeader(
+                    destination: NotificationsService,
+                    path: NotificationsPath,
+                    @interface: NotificationsService,
+                    signature: "susssasa{sv}i",
+                    member: "Notify");
+                writer.WriteString(appName);
+                writer.WriteUInt32(0);
+                writer.WriteString(appIcon);
+                writer.WriteString(title);
+                writer.WriteString(body);
+
+                var arrayStart = writer.WriteArrayStart(DBusType.String);
+                foreach (var action in actions)
+                    writer.WriteString(action);
+                writer.WriteArrayEnd(arrayStart);
+
+                var dictStart = writer.WriteDictionaryStart();
+                writer.WriteDictionaryEntryStart();
+                writer.WriteString("urgency");
+                writer.WriteVariantByte(1);
+                writer.WriteDictionaryEnd(dictStart);
+
+                writer.WriteInt32(timeout);
+                return writer.CreateMessage();
+            }
+
+            var id = await connection.CallMethodAsync(
+                CreateMessage(),
+                (Message m, object? _) => m.GetBodyReader().ReadUInt32()).ConfigureAwait(false);
 
             _activeNotifications[id] = notification;
         }
@@ -116,11 +156,6 @@ namespace DesktopNotifications.FreeDesktop
             }
         }
 
-        private void OnNotificationClosedError(Exception obj)
-        {
-            throw obj;
-        }
-
         private static NotificationDismissReason GetReason(uint reason)
         {
             return reason switch
@@ -149,11 +184,6 @@ namespace DesktopNotifications.FreeDesktop
 
             NotificationDismissed?.Invoke(this,
                 new NotificationDismissedEventArgs(notification, dismissReason));
-        }
-
-        private void OnNotificationActionInvokedError(Exception obj)
-        {
-            throw obj;
         }
 
         private void OnNotificationActionInvoked((uint id, string actionKey) @event)

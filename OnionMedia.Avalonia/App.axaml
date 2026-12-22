@@ -2,14 +2,14 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:local="using:OnionMedia.Avalonia"
              xmlns:style="using:FluentAvalonia.Styling"
-             xmlns:avalonia="clr-namespace:RangeSlider.Avalonia;assembly=RangeSlider.Avalonia"
-             x:Class="OnionMedia.Avalonia.App">
+             xmlns:rangeSlider="using:RangeSlider.Avalonia.Themes.Fluent"
+             x:Class="OnionMedia.Avalonia.App"
+             Name="OnionMedia X">
 
     <Application.Styles>
         <style:FluentAvaloniaTheme PreferUserAccentColor="True"/>
-        <avalonia:RangeSliderStyle/>
+        <rangeSlider:RangeSliderTheme/>
         <StyleInclude Source="/Styles/MainStyles.axaml"/>
-        <StyleInclude Source="avares://FluentAvalonia.ProgressRing/Styling/Controls/ProgressRing.axaml" />
     </Application.Styles>
     <Application.Resources>
         <ResourceDictionary>

@@ -1,0 +1,5 @@
+FFmpeg/ffprobe: 6.1-tessus (evermeet.cx, x86_64, GPL v3)
+Download: https://evermeet.cx/ffmpeg/
+
+yt-dlp: 2023.11.16 (universal x86_64/arm64)
+Download: https://github.com/yt-dlp/yt-dlp/releases

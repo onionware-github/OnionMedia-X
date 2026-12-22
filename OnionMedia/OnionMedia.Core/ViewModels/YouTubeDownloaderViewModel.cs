@@ -28,7 +28,6 @@ using System.IO;
 using OnionMedia.Core.Classes;
 using OnionMedia.Core.Extensions;
 using System.Text.RegularExpressions;
-using TextCopy;
 using OnionMedia.Core.Services;
 using YoutubeDLSharp.Options;
 using System.Net;
@@ -40,8 +39,9 @@ namespace OnionMedia.Core.ViewModels
     [ObservableObject]
     public sealed partial class YouTubeDownloaderViewModel
     {
-        public YouTubeDownloaderViewModel(IDialogService dialogService, IDownloaderDialogService downloaderDialogService, IDispatcherService dispatcher, INetworkStatusService networkStatusService, IToastNotificationService toastNotificationService, IPathProvider pathProvider, ITaskbarProgressService taskbarProgressService, IWindowClosingService windowClosingService, IFiletagEditorDialog filetagDialogService)
+        public YouTubeDownloaderViewModel(IDialogService dialogService, IDownloaderDialogService downloaderDialogService, IDispatcherService dispatcher, INetworkStatusService networkStatusService, IToastNotificationService toastNotificationService, IPathProvider pathProvider, ITaskbarProgressService taskbarProgressService, IWindowClosingService windowClosingService, IFiletagEditorDialog filetagDialogService, IClipboardService clipboardService)
         {
+            this.clipboardService = clipboardService ?? throw new ArgumentNullException(nameof(clipboardService));
             this.dialogService = dialogService ?? throw new ArgumentNullException(nameof(dialogService));
             this.downloaderDialogService = downloaderDialogService ?? throw new ArgumentNullException(nameof(downloaderDialogService));
             this.dispatcher = dispatcher ?? throw new ArgumentNullException(nameof(dispatcher));
@@ -82,6 +82,7 @@ namespace OnionMedia.Core.ViewModels
         private readonly IToastNotificationService toastNotificationService;
         private readonly IPathProvider pathProvider;
         private readonly ITaskbarProgressService taskbarProgressService;
+        private readonly IClipboardService clipboardService;
         private static readonly IUrlService urlService = IoC.Default.GetService<IUrlService>() ?? throw new ArgumentNullException();
 
         public static AsyncRelayCommand<string> OpenUrlCommand { get; } = new(async url => await urlService.OpenUrlAsync(url));
@@ -314,7 +315,7 @@ namespace OnionMedia.Core.ViewModels
         [ICommand]
         private async Task CopyUrlAsync(string url)
         {
-	        await ClipboardService.SetTextAsync(url);
+	        await clipboardService.SetTextAsync(url);
         }
 
         [ICommand]
@@ -332,7 +333,7 @@ namespace OnionMedia.Core.ViewModels
             }
             if (storeAsFile is false)
             {
-                await ClipboardService.SetTextAsync(lastLog);
+                await clipboardService.SetTextAsync(lastLog);
                 return;
             }
             Dictionary<string, IEnumerable<string>> types = new()
@@ -362,7 +363,7 @@ namespace OnionMedia.Core.ViewModels
 	        }
 	        if (storeAsFile is false)
 	        {
-		        await ClipboardService.SetTextAsync(video.DownloadLog);
+		        await clipboardService.SetTextAsync(video.DownloadLog);
 		        return;
 	        }
 

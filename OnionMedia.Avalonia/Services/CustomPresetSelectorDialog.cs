@@ -22,7 +22,7 @@ namespace OnionMedia.Services
         public async Task<(bool, ConversionPreset)?> ShowCustomPresetSelectorDialogAsync()
         {
             OnionMedia.Avalonia.Views.Dialogs.CustomPresetSelectorDialog dlg = new();
-            return await dlg.ShowAsync() == ContentDialogResult.Primary
+            return await dlg.ShowAsync() == FAContentDialogResult.Primary
                 ? (dlg.UseCustomOptions, dlg.ConversionPreset)
                 : null;
         }
@@ -30,7 +30,7 @@ namespace OnionMedia.Services
         public async Task<(bool, ConversionPreset)?> ShowCustomPresetSelectorDialogAsync(ConversionPreset customOptions)
         {
             OnionMedia.Avalonia.Views.Dialogs.CustomPresetSelectorDialog dlg = new(customOptions);
-            return await dlg.ShowAsync() == ContentDialogResult.Primary
+            return await dlg.ShowAsync() == FAContentDialogResult.Primary
                 ? (dlg.UseCustomOptions, dlg.ConversionPreset)
                 : null;
         }

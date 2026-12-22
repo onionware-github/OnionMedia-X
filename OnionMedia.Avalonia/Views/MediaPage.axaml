@@ -9,14 +9,15 @@
              xmlns:c="clr-namespace:OnionMedia.Core;assembly=OnionMedia.Core"
              xmlns:userControls="clr-namespace:OnionMedia.Avalonia.UserControls"
              xmlns:io="clr-namespace:System.IO;assembly=System.Runtime"
-             xmlns:ui="clr-namespace:FluentAvalonia.UI.Controls;assembly=FluentAvalonia.ProgressRing"
+             xmlns:ui="clr-namespace:FluentAvalonia.UI.Controls;assembly=FluentAvalonia"
              xmlns:enums="clr-namespace:OnionMedia.Core.Enums;assembly=OnionMedia.Core"
              mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
              x:Class="OnionMedia.Avalonia.Views.MediaPage"
              x:DataType="vm:MediaViewModel"
              x:CompileBindings="True"
              x:Name="page">
-    <ScrollViewer x:Name="mainScrollViewer" VerticalScrollBarVisibility="Disabled" HorizontalScrollBarVisibility="Disabled">
+    <ScrollViewer x:Name="mainScrollViewer" VerticalScrollBarVisibility="Disabled"
+                  HorizontalScrollBarVisibility="Disabled">
         <Grid x:Name="ContentArea">
             <Grid.RowDefinitions>
                 <RowDefinition Height="auto" />
@@ -28,52 +29,52 @@
                 <!-- smallWrapped: WindowWidth < 750 -->
                 <Style Selector="DockPanel#fileListPanel.smallWrapped">
                     <Style.Setters>
-                        <Setter Property="Grid.RowSpan" Value="1"/>
-                        <Setter Property="Grid.ColumnSpan" Value="3"/>
+                        <Setter Property="Grid.RowSpan" Value="1" />
+                        <Setter Property="Grid.ColumnSpan" Value="3" />
                     </Style.Setters>
                 </Style>
                 <Style Selector="ScrollViewer#optionsPanel.smallWrapped">
                     <Style.Setters>
-                        <Setter Property="Grid.Row" Value="1"/>
-                        <Setter Property="Grid.Column" Value="0"/>
-                        <Setter Property="Grid.RowSpan" Value="1"/>
-                        <Setter Property="Grid.ColumnSpan" Value="3"/>
+                        <Setter Property="Grid.Row" Value="1" />
+                        <Setter Property="Grid.Column" Value="0" />
+                        <Setter Property="Grid.RowSpan" Value="1" />
+                        <Setter Property="Grid.ColumnSpan" Value="3" />
                     </Style.Setters>
                 </Style>
                 <Style Selector="Viewbox#addFilesOnLeftViewBox.smallWrapped">
                     <Style.Setters>
-                        <Setter Property="Grid.Row" Value="1"/>
-                        <Setter Property="Grid.Column" Value="0"/>
-                        <Setter Property="Grid.RowSpan" Value="1"/>
-                        <Setter Property="Grid.ColumnSpan" Value="3"/>
+                        <Setter Property="Grid.Row" Value="1" />
+                        <Setter Property="Grid.Column" Value="0" />
+                        <Setter Property="Grid.RowSpan" Value="1" />
+                        <Setter Property="Grid.ColumnSpan" Value="3" />
                     </Style.Setters>
                 </Style>
-                    
+
                 <!-- defaultSize -->
                 <Style Selector="DockPanel#fileListPanel.defaultSize">
                     <Style.Setters>
-                        <Setter Property="Grid.RowSpan" Value="2"/>
-                        <Setter Property="Grid.ColumnSpan" Value="1"/>
+                        <Setter Property="Grid.RowSpan" Value="2" />
+                        <Setter Property="Grid.ColumnSpan" Value="1" />
                     </Style.Setters>
                 </Style>
                 <Style Selector="ScrollViewer#optionsPanel.defaultSize">
                     <Style.Setters>
-                        <Setter Property="Grid.Row" Value="0"/>
-                        <Setter Property="Grid.Column" Value="1"/>
-                        <Setter Property="Grid.RowSpan" Value="2"/>
-                        <Setter Property="Grid.ColumnSpan" Value="1"/>
+                        <Setter Property="Grid.Row" Value="0" />
+                        <Setter Property="Grid.Column" Value="1" />
+                        <Setter Property="Grid.RowSpan" Value="2" />
+                        <Setter Property="Grid.ColumnSpan" Value="1" />
                     </Style.Setters>
                 </Style>
                 <Style Selector="Viewbox#addFilesOnLeftViewBox.defaultSize">
                     <Style.Setters>
-                        <Setter Property="Grid.Row" Value="0"/>
-                        <Setter Property="Grid.Column" Value="1"/>
-                        <Setter Property="Grid.RowSpan" Value="2"/>
-                        <Setter Property="Grid.ColumnSpan" Value="2"/>
+                        <Setter Property="Grid.Row" Value="0" />
+                        <Setter Property="Grid.Column" Value="1" />
+                        <Setter Property="Grid.RowSpan" Value="2" />
+                        <Setter Property="Grid.ColumnSpan" Value="2" />
                     </Style.Setters>
                 </Style>
             </Grid.Styles>
-            
+
             <!-- Central main area -->
             <Grid x:Name="centralMainPanel" Grid.Row="1">
                 <Grid.ColumnDefinitions>
@@ -89,22 +90,26 @@
 
                 <Viewbox x:Name="addFilesOnLeftViewBox" Margin="30" VerticalAlignment="Center"
                          HorizontalAlignment="Center" IsVisible="{Binding FilesAreEmpty}"
-                         Classes.smallWrapped="{Binding #page.SmallWindowStyle}" Classes.defaultSize="{Binding !#page.SmallWindowStyle}">
+                         Classes.smallWrapped="{Binding #page.SmallWindowStyle}"
+                         Classes.defaultSize="{Binding !#page.SmallWindowStyle}">
                     <TextBlock Text="{res:Resource MediaPage/addFilesOnLeft.Text}" TextWrapping="Wrap" />
                 </Viewbox>
                 <!-- Contains the filelist -->
                 <DockPanel x:Name="fileListPanel" Margin="10"
-                           Classes.smallWrapped="{Binding #page.SmallWindowStyle}" Classes.defaultSize="{Binding !#page.SmallWindowStyle}">
+                           Classes.smallWrapped="{Binding #page.SmallWindowStyle}"
+                           Classes.defaultSize="{Binding !#page.SmallWindowStyle}">
                     <!-- Show these buttons, when the window with is small -->
-                    <StackPanel x:Name="btnsForSmallView" DockPanel.Dock="Bottom" Orientation="Horizontal" Margin="1,5" Spacing="5" IsVisible="{Binding #page.SmallWindowStyle}">
+                    <StackPanel x:Name="btnsForSmallView" DockPanel.Dock="Bottom" Orientation="Horizontal" Margin="1,5"
+                                Spacing="5" IsVisible="{Binding #page.SmallWindowStyle}">
                         <Button Command="{Binding AddFileCommand}"
                                 IsEnabled="{Binding !AddingFiles}"
                                 IsVisible="{Binding !StartConversionCommand.IsRunning}">
                             <Grid>
-                                <ui:ProgressRing IsIndeterminate="True" IsVisible="{Binding AddingFiles}" HorizontalAlignment="Center"
-                                                 VerticalAlignment="Center" />
+                                <ui:FAProgressRing IsIndeterminate="True" IsVisible="{Binding AddingFiles}"
+                                                   HorizontalAlignment="Center"
+                                                   VerticalAlignment="Center" />
                                 <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
-                                    <controls:SymbolIcon Symbol="Add" />
+                                    <controls:FASymbolIcon Symbol="Add" />
                                     <TextBlock Text="{res:Resource MediaPage/addBtn.Text}" />
                                 </StackPanel>
                             </Grid>
@@ -113,7 +118,7 @@
                                      CommandParameter="{Binding #mediaList.SelectedItem}"
                                      VerticalAlignment="Stretch">
                             <StackPanel>
-                                <controls:SymbolIcon Symbol="Remove" />
+                                <controls:FASymbolIcon Symbol="Remove" />
                                 <TextBlock Text="{res:Resource MediaPage/removeBtn.Text}" />
                             </StackPanel>
                             <SplitButton.Flyout>
@@ -121,7 +126,7 @@
                                     <Button Margin="-10" Click="RemoveAllFlyoutButton_Click"
                                             IsEnabled="{Binding !FilesAreEmpty}">
                                         <StackPanel Orientation="Horizontal" Spacing="5">
-                                            <controls:SymbolIcon Symbol="Cancel" />
+                                            <controls:FASymbolIcon Symbol="Cancel" />
                                             <TextBlock Text="{res:Resource Resources/removeAll.Text}" />
                                         </StackPanel>
                                     </Button>
@@ -130,70 +135,69 @@
                         </SplitButton>
                     </StackPanel>
 
-                    <!-- Drag&Drop logic from WinUI
-                                   AllowDrop="True"
-                                   Drop="mediaList_Drop"
-                                   DragOver="mediaList_DragOver"
-                                   CanReorderItems="True"
-                                   ReorderMode="Enabled"-->
+                    <!-- ReorderMode from WinUI is not implemented -->
                     <Border BorderBrush="SlateGray" BorderThickness="3" CornerRadius="9">
                         <ListBox x:Name="mediaList"
-                             DockPanel.Dock="Bottom"
-                             ItemsSource="{Binding Files}"
-                             SelectedItem="{Binding SelectedItem, Mode=TwoWay}"
-                             SelectionMode="Single"
-                             MinHeight="50">
-                        <ListBox.ItemTemplate>
-                            <DataTemplate x:DataType="m:MediaItemModel">
-                                <Grid>
-                                    <Grid Margin="5,15">
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="auto" />
-                                            <ColumnDefinition />
-                                            <ColumnDefinition Width="auto" />
-                                        </Grid.ColumnDefinitions>
+                                 DragDrop.AllowDrop="True"
+                                 BorderThickness="0"
+                                 DockPanel.Dock="Bottom"
+                                 ItemsSource="{Binding Files}"
+                                 SelectedItem="{Binding SelectedItem, Mode=TwoWay}"
+                                 SelectionMode="Single"
+                                 MinHeight="50">
+                            <ListBox.ItemTemplate>
+                                <DataTemplate x:DataType="m:MediaItemModel">
+                                    <Grid>
+                                        <Grid Margin="5,15">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="auto" />
+                                                <ColumnDefinition />
+                                                <ColumnDefinition Width="auto" />
+                                            </Grid.ColumnDefinitions>
 
-                                        <controls:SymbolIcon Symbol="Video"
-                                                             IsVisible="{Binding !AudioOnly, Mode=OneTime}" />
-                                        <controls:SymbolIcon Symbol="Audio"
-                                                             IsVisible="{Binding AudioOnly, Mode=OneTime}" />
-                                        <TextBlock Grid.Column="1" Text="{Binding Title}"
-                                                   TextTrimming="CharacterEllipsis"
-                                                   MaxLines="2" VerticalAlignment="Center" TextWrapping="Wrap"
-                                                   Margin="10,0" />
+                                            <controls:FASymbolIcon Symbol="Video"
+                                                                   IsVisible="{Binding !AudioOnly, Mode=OneTime}" />
+                                            <controls:FASymbolIcon Symbol="Audio"
+                                                                   IsVisible="{Binding AudioOnly, Mode=OneTime}" />
+                                            <TextBlock Grid.Column="1" Text="{Binding Title}"
+                                                       TextTrimming="CharacterEllipsis"
+                                                       MaxLines="2" VerticalAlignment="Center" TextWrapping="Wrap"
+                                                       Margin="10,0" />
 
-                                        <StackPanel Grid.Column="2" Orientation="Horizontal">
-                                            <ToggleButton Margin="7,5"
-                                                          VerticalAlignment="Center"
-                                                          Command="{Binding EditSpecificConversionOptionsCommand}"
-                                                          IsChecked="{Binding UseCustomOptions}"
-                                                          Click="ToggleButton_Click"
-                                                          IsVisible="{Binding !ConversionState, Converter={StaticResource EqualityConverter}, ConverterParameter={x:Static enums:FFmpegConversionState.Converting}}">
-                                                <controls:SymbolIcon Symbol="Setting" />
-                                            </ToggleButton>
-                                            <ui:ProgressRing Margin="5" Width="40" Height="40"
-                                                             Value="{Binding ConversionProgress}"
-                                                             IsIndeterminate="{Binding UnknownConversionProgress}"
-                                                             IsVisible="{Binding ConversionState, Converter={StaticResource EqualityConverter}, ConverterParameter={x:Static enums:FFmpegConversionState.Converting}}" />
-                                            <ui:ProgressRing Margin="5" Width="40" Height="40" IsIndeterminate="True"
-                                                             IsVisible="{Binding ConversionState, Converter={StaticResource EqualityConverter}, ConverterParameter={x:Static enums:FFmpegConversionState.Moving}}" />
-                                            <controls:SymbolIcon Symbol="Accept"
-                                                                 IsVisible="{Binding ConversionState, Converter={StaticResource EqualityConverter}, ConverterParameter={x:Static enums:FFmpegConversionState.Done}}" />
-                                            <controls:SymbolIcon Symbol="Cancel"
-                                                                 IsVisible="{Binding ConversionState, Converter={StaticResource EqualityConverter}, ConverterParameter={x:Static enums:FFmpegConversionState.Failed}}" />
-                                        </StackPanel>
+                                            <StackPanel Grid.Column="2" Orientation="Horizontal">
+                                                <ToggleButton Margin="7,5"
+                                                              VerticalAlignment="Center"
+                                                              Command="{Binding EditSpecificConversionOptionsCommand}"
+                                                              IsChecked="{Binding UseCustomOptions}"
+                                                              Click="ToggleButton_Click"
+                                                              IsVisible="{Binding !ConversionState, Converter={StaticResource EqualityConverter}, ConverterParameter={x:Static enums:FFmpegConversionState.Converting}}">
+                                                    <controls:FASymbolIcon Symbol="Setting" />
+                                                </ToggleButton>
+                                                <ui:FAProgressRing Margin="5" Width="40" Height="40"
+                                                                   Value="{Binding ConversionProgress}"
+                                                                   IsIndeterminate="{Binding UnknownConversionProgress}"
+                                                                   IsVisible="{Binding ConversionState, Converter={StaticResource EqualityConverter}, ConverterParameter={x:Static enums:FFmpegConversionState.Converting}}" />
+                                                <ui:FAProgressRing Margin="5" Width="40" Height="40"
+                                                                   IsIndeterminate="True"
+                                                                   IsVisible="{Binding ConversionState, Converter={StaticResource EqualityConverter}, ConverterParameter={x:Static enums:FFmpegConversionState.Moving}}" />
+                                                <controls:FASymbolIcon Symbol="Accept"
+                                                                       IsVisible="{Binding ConversionState, Converter={StaticResource EqualityConverter}, ConverterParameter={x:Static enums:FFmpegConversionState.Done}}" />
+                                                <controls:FASymbolIcon Symbol="Cancel"
+                                                                       IsVisible="{Binding ConversionState, Converter={StaticResource EqualityConverter}, ConverterParameter={x:Static enums:FFmpegConversionState.Failed}}" />
+                                            </StackPanel>
+                                        </Grid>
                                     </Grid>
-                                </Grid>
-                            </DataTemplate>
-                        </ListBox.ItemTemplate>
-                    </ListBox>
+                                </DataTemplate>
+                            </ListBox.ItemTemplate>
+                        </ListBox>
                     </Border>
                 </DockPanel>
 
 
                 <!-- Fileoptions -->
                 <ScrollViewer x:Name="optionsPanel" Margin="15,15,0,0" VerticalScrollBarVisibility="Auto"
-                              BorderBrush="Red" Classes.smallWrapped="{Binding #page.SmallWindowStyle}" Classes.defaultSize="{Binding !#page.SmallWindowStyle}">
+                              BorderBrush="Red" Classes.smallWrapped="{Binding #page.SmallWindowStyle}"
+                              Classes.defaultSize="{Binding !#page.SmallWindowStyle}">
                     <Grid>
                         <Grid.RowDefinitions>
                             <RowDefinition Height="auto" />
@@ -205,7 +209,7 @@
                             IsVisible="{Binding ItemSelected}" Margin="0,0,0,10">
                             <WrapPanel Orientation="Horizontal">
                                 <StackPanel Spacing="3" Margin="0,0,5,0">
-                                    <TextBlock Text="{res:Resource MediaPage/selectPreset.Header}"/>
+                                    <TextBlock Text="{res:Resource MediaPage/selectPreset.Header}" />
                                     <ComboBox x:Name="conversionPresets"
                                               Width="210"
                                               ItemsSource="{Binding ConversionPresets}"
@@ -218,24 +222,30 @@
                                         </ComboBox.ItemTemplate>
                                     </ComboBox>
                                 </StackPanel>
-                                <WrapPanel Orientation="Horizontal"
+                                <WrapPanel Orientation="Horizontal" Margin="0,6,0,0"
                                            VerticalAlignment="Bottom">
-                                    <Button Command="{Binding AddConversionPresetCommand}" Height="{Binding #conversionPresets.Bounds.Height}" VerticalAlignment="Bottom">
-                                        <controls:SymbolIcon Symbol="Add" />
+                                    <Button Command="{Binding AddConversionPresetCommand}"
+                                            Height="{Binding #conversionPresets.Bounds.Height}"
+                                            VerticalAlignment="Bottom">
+                                        <controls:FASymbolIcon Symbol="Add" />
                                     </Button>
-                                    <Button Command="{Binding EditConversionPresetCommand}" Margin="5,0" Height="{Binding #conversionPresets.Bounds.Height}" VerticalAlignment="Bottom"
+                                    <Button Command="{Binding EditConversionPresetCommand}" Margin="5,0"
+                                            Height="{Binding #conversionPresets.Bounds.Height}"
+                                            VerticalAlignment="Bottom"
                                             CommandParameter="{Binding #conversionPresets.SelectedItem}">
-                                        <controls:SymbolIcon Symbol="Edit" />
+                                        <controls:FASymbolIcon Symbol="Edit" />
                                     </Button>
-                                    <Button Command="{Binding DeleteConversionPresetCommand}" Height="{Binding #conversionPresets.Bounds.Height}" VerticalAlignment="Bottom"
+                                    <Button Command="{Binding DeleteConversionPresetCommand}"
+                                            Height="{Binding #conversionPresets.Bounds.Height}"
+                                            VerticalAlignment="Bottom"
                                             CommandParameter="{Binding #conversionPresets.SelectedItem}">
-                                        <controls:SymbolIcon Symbol="Delete" />
+                                        <controls:FASymbolIcon Symbol="Delete" />
                                     </Button>
                                 </WrapPanel>
                                 <WrapPanel Orientation="Horizontal"
                                            IsVisible="{Binding IsDefaultPresetSelected}">
                                     <StackPanel Spacing="3">
-                                        <TextBlock Text="{res:Resource MediaPage/outputFormat.Header}"/>
+                                        <TextBlock Text="{res:Resource MediaPage/outputFormat.Header}" />
                                         <ComboBox VerticalAlignment="Center" SelectedIndex="94"
                                                   ItemsSource="{Binding ContainerFormats, Mode=OneTime, Source={x:Static c:GlobalResources.FFmpegCodecs}}"
                                                   SelectedItem="{Binding ConversionPresets[0].Format, Mode=TwoWay}">
@@ -311,16 +321,18 @@
                                             <NumericUpDown
                                                 Watermark="{Binding SelectedItem.MediaInfo.PrimaryVideoStream.Width}"
                                                 Value="{Binding SelectedItem.Width, Mode=TwoWay, Converter={StaticResource NumericUpDownValueConverter}}"
-                                                IsEnabled="{Binding VideoEnabled}" MaxWidth="100" ShowButtonSpinner="False"/>
+                                                IsEnabled="{Binding VideoEnabled}" MaxWidth="100"
+                                                ShowButtonSpinner="False" />
                                             <TextBlock Text="X" VerticalAlignment="Center" />
                                             <NumericUpDown
                                                 Watermark="{Binding SelectedItem.MediaInfo.PrimaryVideoStream.Height}"
                                                 Value="{Binding SelectedItem.Height, Mode=TwoWay, Converter={StaticResource NumericUpDownValueConverter}}"
-                                                IsEnabled="{Binding VideoEnabled}" MaxWidth="100" ShowButtonSpinner="False"/>
+                                                IsEnabled="{Binding VideoEnabled}" MaxWidth="100"
+                                                ShowButtonSpinner="False" />
                                         </StackPanel>
                                         <DropDownButton IsEnabled="{Binding VideoEnabled}" Margin="5,0">
                                             <DropDownButton.Content>
-                                                <controls:SymbolIcon Symbol="More" />
+                                                <controls:FASymbolIcon Symbol="More" />
                                             </DropDownButton.Content>
                                             <DropDownButton.Flyout>
                                                 <Flyout Placement="Right">
@@ -341,19 +353,20 @@
 
                                     <!-- FPS -->
                                     <StackPanel Orientation="Horizontal" Spacing="5">
-                                        <controls:NumberBox Header="{res:Resource MediaPage/fps.Header}"
-                                                            PlaceholderText="{Binding SelectedItem.MediaInfo.PrimaryVideoStream.FrameRate}"
-                                                            Value="{Binding SelectedItem.FPS, Mode=TwoWay}"
-                                                            IsEnabled="{Binding VideoEnabled}" MaxWidth="150" />
+                                        <controls:FANumberBox Header="{res:Resource MediaPage/fps.Header}"
+                                                              PlaceholderText="{Binding SelectedItem.MediaInfo.PrimaryVideoStream.FrameRate}"
+                                                              Value="{Binding SelectedItem.FPS, Mode=TwoWay}"
+                                                              IsEnabled="{Binding VideoEnabled}" MaxWidth="150" />
                                         <DropDownButton VerticalAlignment="Bottom"
                                                         IsEnabled="{Binding VideoEnabled}">
                                             <DropDownButton.Content>
-                                                <controls:SymbolIcon Symbol="More" />
+                                                <controls:FASymbolIcon Symbol="More" />
                                             </DropDownButton.Content>
                                             <DropDownButton.Flyout>
                                                 <Flyout Placement="Right">
                                                     <ListBox Margin="-10"
-                                                             SelectionMode="Single" SelectionChanged="Framerates_OnSelectionChanged">
+                                                             SelectionMode="Single"
+                                                             SelectionChanged="Framerates_OnSelectionChanged">
                                                         <x:Double>24</x:Double>
                                                         <x:Double>25</x:Double>
                                                         <x:Double>30</x:Double>
@@ -374,11 +387,11 @@
                                               IsEnabled="{Binding VideoEnabled}" />
                                     <StackPanel Orientation="Horizontal" Spacing="10"
                                                 IsVisible="{Binding !#keepAspectRatio.IsChecked}">
-                                        <controls:NumberBox
+                                        <controls:FANumberBox
                                             Value="{Binding SelectedItem.AspectRatioWidth, Mode=TwoWay}"
                                             IsEnabled="{Binding VideoEnabled}" />
                                         <TextBlock Text=":" VerticalAlignment="Center" />
-                                        <controls:NumberBox
+                                        <controls:FANumberBox
                                             Value="{Binding SelectedItem.AspectRatioHeight, Mode=TwoWay}"
                                             IsEnabled="{Binding VideoEnabled}" />
                                     </StackPanel>
@@ -389,11 +402,11 @@
                                 IsVisible="{Binding ItemSelected}">
                                 <StackPanel Orientation="Horizontal" Spacing="5"
                                             IsVisible="{Binding SelectedItem.AudioStreamAvailable}">
-                                    <controls:NumberBox Header="{res:Resource MediaPage/audioVolume.Header}"
-                                                        IsEnabled="{Binding SelectedConversionPreset.AudioAvailable}"
-                                                        Value="{Binding SelectedItem.AudioVolumeInPercent, Mode=TwoWay}"
-                                                        Minimum="0"
-                                                        Maximum="100000" />
+                                    <controls:FANumberBox Header="{res:Resource MediaPage/audioVolume.Header}"
+                                                          IsEnabled="{Binding SelectedConversionPreset.AudioAvailable}"
+                                                          Value="{Binding SelectedItem.AudioVolumeInPercent, Mode=TwoWay}"
+                                                          Minimum="0"
+                                                          Maximum="100000" />
                                     <TextBlock Text="%" VerticalAlignment="Bottom" Margin="5" />
                                 </StackPanel>
                             </ContentControl>
@@ -402,11 +415,11 @@
                             <TextBlock Text="{res:Resource MediaPage/shortFile.Text}" FontSize="20"
                                        Margin="0,16,0,0" IsVisible="{Binding ItemSelected}" />
 
-							<ContentControl IsVisible="{Binding ItemSelected}">
+                            <ContentControl IsVisible="{Binding ItemSelected}">
                                 <userControls:TimeRangeSelector x:Name="TimeSelector"
                                                                 IsReadOnly="True"
                                                                 HorizontalAlignment="Stretch"
-                                                                Classes="SmallTopBottomMargin"/>
+                                                                Classes="SmallTopBottomMargin" />
                             </ContentControl>
 
                             <!-- BITRATES -->
@@ -420,13 +433,14 @@
                                     <StackPanel Orientation="Horizontal" Spacing="3" Margin="0,0,10,0"
                                                 IsVisible="{Binding SelectedItem.AudioStreamAvailable}">
                                         <!-- NumberFormatter="{Binding onionmedia:BitrateFormatter.Instance, Mode=OneTime}" -->
-                                        <controls:NumberBox x:Name="audioBitrateBox" Header="{res:Resource MediaPage/audiobitrate.Header}"
-                                                            PlaceholderText="{res:Resource MediaPage/audiobitrate.PlaceholderText}"
-                                                            Minimum="0" Maximum="{x:Static x:Double.MaxValue}"
-                                                            Value="{Binding SelectedItem.AudioBitrate, Mode=TwoWay, Converter={StaticResource BitToKilobitConverter}}"
-                                                            IsEnabled="{Binding SelectedConversionPreset.AudioAvailable}"
-                                                            Width="125"/>
-                                        <TextBlock Text="kbit/s" Margin="5,40,0,0"/>
+                                        <controls:FANumberBox x:Name="audioBitrateBox"
+                                                              Header="{res:Resource MediaPage/audiobitrate.Header}"
+                                                              PlaceholderText="{res:Resource MediaPage/audiobitrate.PlaceholderText}"
+                                                              Minimum="0" Maximum="{x:Static x:Double.MaxValue}"
+                                                              Value="{Binding SelectedItem.AudioBitrate, Mode=TwoWay, Converter={StaticResource BitToKilobitConverter}}"
+                                                              IsEnabled="{Binding SelectedConversionPreset.AudioAvailable}"
+                                                              Width="125" />
+                                        <TextBlock Text="kbit/s" Margin="5,40,0,0" />
                                     </StackPanel>
                                     <!-- Audiosamplerate -->
                                     <StackPanel Orientation="Horizontal" Spacing="3" Margin="0,0,10,0"
@@ -441,23 +455,25 @@
                                                       Width="150" Margin="0,5,0,0">
                                                 <ComboBox.ItemTemplate>
                                                     <DataTemplate x:DataType="x:Double">
-                                                        <TextBlock Text="{Binding Converter={StaticResource SampleRateComboBoxConverter}}" />
+                                                        <TextBlock
+                                                            Text="{Binding Converter={StaticResource SampleRateComboBoxConverter}}" />
                                                     </DataTemplate>
                                                 </ComboBox.ItemTemplate>
                                             </ComboBox>
                                         </StackPanel>
-                                        <TextBlock Text="kHz" Margin="5,35,0,0"/>
+                                        <TextBlock Text="kHz" Margin="5,35,0,0" />
                                     </StackPanel>
                                     <StackPanel Orientation="Horizontal" Spacing="3"
                                                 IsVisible="{Binding SelectedItem.VideoStreamAvailable}">
                                         <!-- NumberFormatter="{Binding onionmedia:BitrateFormatter.Instance, Mode=OneTime}" -->
-                                        <controls:NumberBox x:Name="videoBitrateBox" Header="{res:Resource MediaPage/videobitrate.Header}"
-                                                            PlaceholderText="{res:Resource MediaPage/videobitrate.PlaceholderText}"
-                                                            Minimum="0" Maximum="{x:Static x:Double.MaxValue}"
-                                                            Value="{Binding SelectedItem.VideoBitrate, Mode=TwoWay, Converter={StaticResource BitToKilobitConverter}}"
-                                                            IsEnabled="{Binding SelectedConversionPreset.VideoAvailable}"
-                                                            Width="125"/>
-                                        <TextBlock Text="kbit/s" Margin="5,40,0,0"/>
+                                        <controls:FANumberBox x:Name="videoBitrateBox"
+                                                              Header="{res:Resource MediaPage/videobitrate.Header}"
+                                                              PlaceholderText="{res:Resource MediaPage/videobitrate.PlaceholderText}"
+                                                              Minimum="0" Maximum="{x:Static x:Double.MaxValue}"
+                                                              Value="{Binding SelectedItem.VideoBitrate, Mode=TwoWay, Converter={StaticResource BitToKilobitConverter}}"
+                                                              IsEnabled="{Binding SelectedConversionPreset.VideoAvailable}"
+                                                              Width="125" />
+                                        <TextBlock Text="kbit/s" Margin="5,40,0,0" />
                                     </StackPanel>
                                 </WrapPanel>
                             </ContentControl>
@@ -466,7 +482,8 @@
                 </ScrollViewer>
 
                 <!-- Fileinfo -->
-                <Grid x:Name="fileInfo" Grid.Column="2" Grid.RowSpan="2" Margin="0,10,10,0" IsVisible="{Binding !#page.SmallWindowStyle}">
+                <Grid x:Name="fileInfo" Grid.Column="2" Grid.RowSpan="2" Margin="0,10,10,0"
+                      IsVisible="{Binding !#page.SmallWindowStyle}">
                     <Grid.RowDefinitions>
                         <RowDefinition Height="auto" />
                         <RowDefinition />
@@ -479,7 +496,8 @@
                             <TextBlock Text="{res:Resource MediaPage/fileInfo.Text}" FontWeight="SemiBold" />
                             <TextBlock TextTrimming="CharacterEllipsis" MaxLines="3">
                                 <Run Text="{res:Resource MediaPage/fileName.Text}" />
-                                <Run Text="{Binding SelectedItem.MediaFile.FileInfo.Name, Converter={StaticResource RemoveFilenameExtensionConverter}}" />
+                                <Run
+                                    Text="{Binding SelectedItem.MediaFile.FileInfo.Name, Converter={StaticResource RemoveFilenameExtensionConverter}}" />
                             </TextBlock>
                             <TextBlock>
                                 <Run Text="{res:Resource MediaPage/fileType.Text}" />
@@ -522,30 +540,32 @@
                             </StackPanel.Styles>
                         </StackPanel>
                     </ScrollViewer>
-                    <controls:TeachingTip Target="{Binding #editTagsBtn, Mode=OneTime}"
-                                          Subtitle="{res:Resource MediaPage/tagChanges.Subtitle}"
-                                          Title="{res:Resource MediaPage/tagChanges.Title}"
-                                          IsOpen="{Binding TagsEditedFlyoutIsOpen}">
-                        <controls:TeachingTip.IconSource>
-                            <controls:SymbolIconSource Symbol="Refresh" />
-                        </controls:TeachingTip.IconSource>
-                    </controls:TeachingTip>
+                    <controls:FATeachingTip x:Name="tagsEditedTip" Target="{Binding #editTagsBtn, Mode=OneTime}"
+                                            Subtitle="{res:Resource MediaPage/tagChanges.Subtitle}"
+                                            Title="{res:Resource MediaPage/tagChanges.Title}"
+                                            IsOpen="{Binding TagsEditedFlyoutIsOpen}">
+                        <controls:FATeachingTip.IconSource>
+                            <controls:FASymbolIconSource Symbol="Refresh" />
+                        </controls:FATeachingTip.IconSource>
+                    </controls:FATeachingTip>
                 </Grid>
             </Grid>
 
             <!-- Bottom area with ProgressBar -->
             <DockPanel Grid.Row="2" Margin="10,0,10,10">
-                <StackPanel x:Name="btnsForWideView" Orientation="Horizontal" IsVisible="{Binding !#page.SmallWindowStyle}">
+                <StackPanel x:Name="btnsForWideView" Orientation="Horizontal"
+                            IsVisible="{Binding !#page.SmallWindowStyle}">
                     <Button Command="{Binding AddFileCommand}"
                             IsEnabled="{Binding !AddingFiles}"
                             IsVisible="{Binding !StartConversionCommand.IsRunning}"
                             Margin="0,0,5,0"
                             VerticalAlignment="Stretch">
                         <Grid>
-                            <ui:ProgressRing IsIndeterminate="True" IsVisible="{Binding AddingFiles}" HorizontalAlignment="Center"
-                                             VerticalAlignment="Center" />
+                            <ui:FAProgressRing IsIndeterminate="True" IsVisible="{Binding AddingFiles}"
+                                               HorizontalAlignment="Center"
+                                               VerticalAlignment="Center" />
                             <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
-                                <controls:SymbolIcon Symbol="Add" />
+                                <controls:FASymbolIcon Symbol="Add" />
                                 <TextBlock Text="{res:Resource MediaPage/addBtn.Text}" />
                             </StackPanel>
                         </Grid>
@@ -555,7 +575,7 @@
                                  Margin="0,0,5,0"
                                  VerticalAlignment="Stretch">
                         <StackPanel>
-                            <controls:SymbolIcon Symbol="Remove" />
+                            <controls:FASymbolIcon Symbol="Remove" />
                             <TextBlock Text="{res:Resource MediaPage/removeBtn.Text}" />
                         </StackPanel>
                         <SplitButton.Flyout>
@@ -563,7 +583,7 @@
                                 <Button Margin="-10" Click="RemoveAllFlyoutButton_Click"
                                         IsEnabled="{Binding !FilesAreEmpty}">
                                     <StackPanel Orientation="Horizontal" Spacing="5">
-                                        <controls:SymbolIcon Symbol="Cancel" />
+                                        <controls:FASymbolIcon Symbol="Cancel" />
                                         <TextBlock Text="{res:Resource Resources/removeAll.Text}" />
                                     </StackPanel>
                                 </Button>
@@ -575,7 +595,7 @@
                             Margin="0,0,5,0"
                             VerticalAlignment="Stretch">
                         <StackPanel>
-                            <controls:SymbolIcon Symbol="Cancel" />
+                            <controls:FASymbolIcon Symbol="Cancel" />
                             <TextBlock Text="{res:Resource Resources/cancel.Text}" />
                         </StackPanel>
                     </Button>
@@ -586,10 +606,10 @@
                             Margin="0,0,5,0"
                             Classes="AccentButtonStyle">
                         <StackPanel>
-                            <controls:SymbolIcon Symbol="Play"
-                                                 IsVisible="{Binding !StartConversionCommand.IsRunning}" />
-                            <ui:ProgressRing x:Name="btnProgressRing" IsIndeterminate="True"
-                                             IsVisible="{Binding StartConversionCommand.IsRunning}" />
+                            <controls:FASymbolIcon Symbol="Play"
+                                                   IsVisible="{Binding !StartConversionCommand.IsRunning}" />
+                            <ui:FAProgressRing x:Name="btnProgressRing" IsIndeterminate="True"
+                                               IsVisible="{Binding StartConversionCommand.IsRunning}" />
                             <TextBlock Text="{res:Resource MediaPage/convertBtn.Text}"
                                        IsVisible="{Binding !StartConversionCommand.IsRunning}" />
                         </StackPanel>
@@ -607,10 +627,10 @@
                                         Spacing="3"
                                         IsVisible="{Binding !StartConversionCommand.IsRunning}">
                                 <TextBlock Text="{res:Resource MediaPage/convertBtn.Text}" />
-                                <controls:SymbolIcon Symbol="Play" />
+                                <controls:FASymbolIcon Symbol="Play" />
                             </StackPanel>
-                            <ui:ProgressRing IsIndeterminate="{Binding StartConversionCommand.IsRunning}" Width="20"
-                                             Height="20" />
+                            <ui:FAProgressRing IsIndeterminate="{Binding StartConversionCommand.IsRunning}" Width="20"
+                                               Height="20" />
                         </Grid>
                     </Button>
                     <Button Command="{Binding CancelAllCommand}"

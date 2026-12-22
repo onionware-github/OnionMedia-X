@@ -16,10 +16,33 @@ namespace OnionMedia.Avalonia.Views
         public MainWindow()
         {
             InitializeComponent();
+#if MAC
+            ExtendClientAreaToDecorationsHint = true;
+            ExtendClientAreaTitleBarHeightHint = -1;
+            TransparencyLevelHint = new[] { WindowTransparencyLevel.AcrylicBlur, WindowTransparencyLevel.Blur };
+            Background = Brushes.Transparent;
+            var grid = (Grid)Content!;
+            grid.RowDefinitions[0].Height = new GridLength(0);
+            // The content covers the system title bar, so provide a drag area over it
+            var dragArea = new Border { Height = 40, VerticalAlignment = global::Avalonia.Layout.VerticalAlignment.Top, Background = Brushes.Transparent };
+            Grid.SetRowSpan(dragArea, 2);
+            dragArea.PointerPressed += (_, e) =>
+            {
+                if (!e.GetCurrentPoint(dragArea).Properties.IsLeftButtonPressed) return;
+                if (e.ClickCount == 2)
+                    WindowState = WindowState == WindowState.Maximized ? WindowState.Normal : WindowState.Maximized;
+                else
+                    BeginMoveDrag(e);
+            };
+            grid.Children.Add(dragArea);
+#endif
 #if WINDOWS
             Application.Current.ActualThemeVariantChanged += ApplicationActualThemeVariantChanged;
 #endif
         }
+
+        public void OpenSettings() => shellPage.OpenSettings();
+        internal string SettingsTitle => shellPage.SettingsTitle;
 
 #if DEBUG
         public bool Debug => true;
@@ -94,7 +117,7 @@ namespace OnionMedia.Avalonia.Views
                 if (IsWindows11 && thm != FluentAvaloniaTheme.HighContrastTheme)
                 {
                     TransparencyBackgroundFallback = Brushes.Transparent;
-                    TransparencyLevelHint = WindowTransparencyLevel.Mica;
+                    TransparencyLevelHint = new[] { WindowTransparencyLevel.Mica };
 
                     TryEnableMicaEffect();
                 }

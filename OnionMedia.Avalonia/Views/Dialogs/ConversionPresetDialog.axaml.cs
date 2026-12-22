@@ -16,9 +16,9 @@ using OnionMedia.Core.Models;
 
 namespace OnionMedia.Avalonia.Views.Dialogs;
 
-public sealed partial class ConversionPresetDialog : ContentDialog, IStyleable, INotifyPropertyChanged
+public sealed partial class ConversionPresetDialog : FAContentDialog, INotifyPropertyChanged
 {
-    Type IStyleable.StyleKey => typeof(ContentDialog);
+    protected override Type StyleKeyOverride => typeof(FAContentDialog);
     private void InitializeComponent()
     {
         AvaloniaXamlLoader.Load(this);

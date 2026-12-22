@@ -6,6 +6,7 @@ using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 using Avalonia;
 using Avalonia.Controls;
+using FluentAvalonia.UI.Controls;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Controls.Primitives;
 using Avalonia.Input;
@@ -51,9 +52,9 @@ public sealed partial class DownloaderPage : UserControl, INotifyPropertyChanged
     }
 
     private bool eventsHooked;
-    protected override void OnLoaded()
+    protected override void OnLoaded(RoutedEventArgs e)
     {
-        base.OnLoaded();
+        base.OnLoaded(e);
         if (Application.Current.ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
             desktop.MainWindow.SizeChanged += UpdateSizeStyle;
 
@@ -74,20 +75,27 @@ public sealed partial class DownloaderPage : UserControl, INotifyPropertyChanged
         this.FindControl<TextBox>(nameof(videolink))?.Focus();
     }
 
-    protected override void OnUnloaded()
+    protected override void OnUnloaded(RoutedEventArgs e)
     {
-        base.OnUnloaded();
+        base.OnUnloaded(e);
         if (Application.Current.ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
             desktop.MainWindow.SizeChanged -= UpdateSizeStyle;
     }
+
+#if MAC
+    // The permanently open sidebar takes space away from the page
+    private const double SidebarWidth = 220;
+#else
+    private const double SidebarWidth = 0;
+#endif
 
     public bool SmallWindowStyle { get; set; }
 
     private void UpdateSizeStyle(object? sender, SizeChangedEventArgs e)
     {
-        SmallWindowStyle = e.NewSize.Width < 850;
+        SmallWindowStyle = e.NewSize.Width - SidebarWidth < 850;
         PropertyChanged?.Invoke(this, new(nameof(SmallWindowStyle)));
-        UpdateProgressBarPanelPosition(e.NewSize.Width);
+        UpdateProgressBarPanelPosition(e.NewSize.Width - SidebarWidth);
     }
 
     void UpdateProgressBarPanelPosition(double newWidth)

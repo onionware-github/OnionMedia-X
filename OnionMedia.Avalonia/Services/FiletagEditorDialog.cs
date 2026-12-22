@@ -22,13 +22,13 @@ namespace OnionMedia.Services
         public async Task<FileTags?> ShowTagEditorDialogAsync()
         {
             OnionMedia.Avalonia.Views.Dialogs.EditTagsDialog dlg = new();
-            return (await dlg.ShowAsync() is ContentDialogResult.Primary) ? dlg.FileTags : null;
+            return (await dlg.ShowAsync() is FAContentDialogResult.Primary) ? dlg.FileTags : null;
         }
 
         public async Task<FileTags?> ShowTagEditorDialogAsync(FileTags fileTags)
         {
             OnionMedia.Avalonia.Views.Dialogs.EditTagsDialog dlg = new(fileTags);
-            return (await dlg.ShowAsync() is ContentDialogResult.Primary) ? dlg.FileTags : null;
+            return (await dlg.ShowAsync() is FAContentDialogResult.Primary) ? dlg.FileTags : null;
         }
     }
 }

@@ -12,10 +12,7 @@
       "Encoders": [
         "libx264",
         "libx264rgb",
-        "h264_amf",
-        "h264_mf",
-        "h264_nvenc",
-        "h264_qsv"
+        "h264_videotoolbox"
       ],
       "MultipleEncoders": true
     },
@@ -24,10 +21,9 @@
       "Name": "aac",
       "Description": "AAC (Advanced Audio Coding)",
       "Encoders": [
-        "aac",
-        "aac_mf"
+        "aac"
       ],
-      "MultipleEncoders": true
+      "MultipleEncoders": false
     },
     "VideoEncoder": "libx264",
     "AudioEncoder": "aac"
@@ -44,10 +40,7 @@
       "Description": "H.265 / HEVC (High Efficiency Video Coding)",
       "Encoders": [
         "libx265",
-        "hevc_amf",
-        "hevc_mf",
-        "hevc_nvenc",
-        "hevc_qsv"
+        "hevc_videotoolbox"
       ],
       "MultipleEncoders": true
     },
@@ -56,10 +49,9 @@
       "Name": "aac",
       "Description": "AAC (Advanced Audio Coding)",
       "Encoders": [
-        "aac",
-        "aac_mf"
+        "aac"
       ],
-      "MultipleEncoders": true
+      "MultipleEncoders": false
     },
     "VideoEncoder": "libx265",
     "AudioEncoder": "aac"
@@ -77,10 +69,7 @@
       "Encoders": [
         "libx264",
         "libx264rgb",
-        "h264_amf",
-        "h264_mf",
-        "h264_nvenc",
-        "h264_qsv"
+        "h264_videotoolbox"
       ],
       "MultipleEncoders": true
     },
@@ -89,11 +78,9 @@
       "Name": "mp3",
       "Description": "MP3 (MPEG audio layer 3)",
       "Encoders": [
-        "libmp3lame",
-        "libshine",
-        "mp3_mf"
+        "libmp3lame"
       ],
-      "MultipleEncoders": true
+      "MultipleEncoders": false
     },
     "VideoEncoder": "libx264",
     "AudioEncoder": "libmp3lame"
@@ -111,10 +98,7 @@
       "Encoders": [
         "libx264",
         "libx264rgb",
-        "h264_amf",
-        "h264_mf",
-        "h264_nvenc",
-        "h264_qsv"
+        "h264_videotoolbox"
       ],
       "MultipleEncoders": true
     },
@@ -144,10 +128,7 @@
       "Encoders": [
         "libx264",
         "libx264rgb",
-        "h264_amf",
-        "h264_mf",
-        "h264_nvenc",
-        "h264_qsv"
+        "h264_videotoolbox"
       ],
       "MultipleEncoders": true
     },
@@ -155,8 +136,7 @@
     "AudioCodec": {
       "Name": "pcm_s16le",
       "Description": "PCM signed 16-bit little-endian",
-      "Encoders": [
-      ],
+      "Encoders": [],
       "MultipleEncoders": false
     },
     "VideoEncoder": "libx264",
@@ -175,10 +155,7 @@
       "Encoders": [
         "libx264",
         "libx264rgb",
-        "h264_amf",
-        "h264_mf",
-        "h264_nvenc",
-        "h264_qsv"
+        "h264_videotoolbox"
       ],
       "MultipleEncoders": true
     },
@@ -187,10 +164,9 @@
       "Name": "aac",
       "Description": "AAC (Advanced Audio Coding)",
       "Encoders": [
-        "aac",
-        "aac_mf"
+        "aac"
       ],
-      "MultipleEncoders": true
+      "MultipleEncoders": false
     },
     "VideoEncoder": "libx264",
     "AudioEncoder": "aac"

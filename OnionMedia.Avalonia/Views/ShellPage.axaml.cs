@@ -87,10 +87,17 @@ public partial class ShellPage : UserControl, INotifyPropertyChanged
         DownloaderViewModel = App.DefaultServiceProvider.GetService<YouTubeDownloaderViewModel>();
         MediaViewModel.ConversionDone += ReactToProcessFinish;
         DownloaderViewModel.DownloadDone += ReactToProcessFinish;
+#if MAC
+        navView.PaneDisplayMode = FANavigationViewPaneDisplayMode.Left;
+        navView.IsPaneOpen = true;
+        navView.IsPaneToggleButtonVisible = false;
+        navView.OpenPaneLength = 220;
+        navView.PaneHeader = new Border { Height = 40 };
+#endif
         SetPowerIcon();
         App.Current.ActualThemeVariantChanged += (_, _) => SetPowerIcon();
         navView.SelectedItem = (settings.StartPageType is StartPageType.LastOpened && settings.DownloaderPageIsOpen) || settings.StartPageType is StartPageType.DownloaderPage ? downloaderItem : mediaItem;
-        previousItem = navView?.SelectedItem as NavigationViewItem;
+        previousItem = navView?.SelectedItem as FANavigationViewItem;
     }
 
     private void InitializeComponent()
@@ -98,31 +105,35 @@ public partial class ShellPage : UserControl, INotifyPropertyChanged
         AvaloniaXamlLoader.Load(this);
     }
 
-    private void NavigationView_OnSelectionChanged(object? sender, NavigationViewSelectionChangedEventArgs e)
+    public void OpenSettings() => navView.SelectedItem = navView.SettingsItem;
+
+    internal string SettingsTitle => (navView.SettingsItem as FANavigationViewItem)?.Content as string ?? "Settings";
+
+    private void NavigationView_OnSelectionChanged(object? sender, FANavigationViewSelectionChangedEventArgs e)
     {
         if (Equals(e.SelectedItem, previousItem)) return;
         AppSettings.Instance.DownloaderPageIsOpen = false;
         if (Equals(e.SelectedItem, mediaItem))
         {
-            frame.Navigate(typeof(MediaPage), null, new SlideNavigationTransitionInfo() {Effect = SlideNavigationTransitionEffect.FromBottom});
+            frame.Navigate(typeof(MediaPage), null, new FASlideNavigationTransitionInfo() {Effect = FASlideNavigationTransitionEffect.FromBottom});
         }
         else if (Equals(e.SelectedItem, downloaderItem))
         {
-            frame.Navigate(typeof(DownloaderPage), null, new SlideNavigationTransitionInfo() {Effect = SlideNavigationTransitionEffect.FromBottom});
+            frame.Navigate(typeof(DownloaderPage), null, new FASlideNavigationTransitionInfo() {Effect = FASlideNavigationTransitionEffect.FromBottom});
             AppSettings.Instance.DownloaderPageIsOpen = true;
         }
         else
         {
-            frame.Navigate(typeof(SettingsPage), null, new SlideNavigationTransitionInfo() {Effect = SlideNavigationTransitionEffect.FromBottom});
+            frame.Navigate(typeof(SettingsPage), null, new FASlideNavigationTransitionInfo() {Effect = FASlideNavigationTransitionEffect.FromBottom});
         }
 
-        previousItem = e.SelectedItem as NavigationViewItem;
+        previousItem = e.SelectedItem as FANavigationViewItem;
     }
     
     private void ShutdownBtn_OnClick(object sender, RoutedEventArgs e)
     {
-        var flyout = this.FindControl<TeachingTip>("shutdownFlyout");
-        flyout.PreferredPlacement = navView.DisplayMode is NavigationViewDisplayMode.Minimal ? TeachingTipPlacementMode.TopRight : TeachingTipPlacementMode.BottomLeft;
+        var flyout = this.FindControl<FATeachingTip>("shutdownFlyout");
+        flyout.PreferredPlacement = navView.DisplayMode is FANavigationViewDisplayMode.Minimal ? FATeachingTipPlacementMode.TopRight : FATeachingTipPlacementMode.BottomLeft;
         ShutdownTipIsOpen = true;
         var selector = this.FindControl<ComboBox>("actionSelector");
         selector.IsDropDownOpen = true;
@@ -131,14 +142,14 @@ public partial class ShellPage : UserControl, INotifyPropertyChanged
     
     private void ShutdownBtn_OnTap(object sender, TappedEventArgs e) => this.ShutdownBtn_OnClick(this, null);
 
-    private void ShutdownFlyout_OnCloseButtonClick(TeachingTip sender, EventArgs args)
+    private void ShutdownFlyout_OnCloseButtonClick(FATeachingTip sender, EventArgs args)
     {
         SelectedPowerOption = desiredPowerOption;
         ExecuteOnError = executeOnError;
         ShutdownTipIsOpen = false;
     }
 
-    private void ShutdownFlyout_OnActionButtonClick(TeachingTip sender, EventArgs args)
+    private void ShutdownFlyout_OnActionButtonClick(FATeachingTip sender, EventArgs args)
     {
         desiredPowerOption = SelectedPowerOption;
         executeOnError = ExecuteOnError;
@@ -146,9 +157,9 @@ public partial class ShellPage : UserControl, INotifyPropertyChanged
         SetPowerIcon();
     }
 
-    private void NavigationView_OnDisplayModeChanged(object? sender, NavigationViewDisplayModeChangedEventArgs e)
+    private void NavigationView_OnDisplayModeChanged(object? sender, FANavigationViewDisplayModeChangedEventArgs e)
     {
-        ShowHeaderPowerButton = navView.DisplayMode is NavigationViewDisplayMode.Minimal;
+        ShowHeaderPowerButton = navView.DisplayMode is FANavigationViewDisplayMode.Minimal;
     }
 
     private void ReactToProcessFinish(object sender, bool errors)
@@ -214,10 +225,10 @@ public partial class ShellPage : UserControl, INotifyPropertyChanged
         return true;
     }
 
-    private NavigationViewItem? previousItem;
+    private FANavigationViewItem? previousItem;
     
-    private NavigationView navView => this.FindControl<NavigationView>("navigationView");
-    private NavigationViewItem mediaItem => this.FindControl<NavigationViewItem>("MediaPageItem");
-    private NavigationViewItem downloaderItem => this.FindControl<NavigationViewItem>("DownloaderPageItem");
-    private Frame? frame => this.FindControl<Frame>("shellFrame");
+    private FANavigationView navView => this.FindControl<FANavigationView>("navigationView");
+    private FANavigationViewItem mediaItem => this.FindControl<FANavigationViewItem>("MediaPageItem");
+    private FANavigationViewItem downloaderItem => this.FindControl<FANavigationViewItem>("DownloaderPageItem");
+    private FAFrame? frame => this.FindControl<FAFrame>("shellFrame");
 }

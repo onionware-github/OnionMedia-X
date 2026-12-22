@@ -8,12 +8,7 @@ sealed class EnumDisplayNameConverter : IValueConverter
 {
     public object? Convert(object? value, Type targetType, object? parameter, CultureInfo culture)
     {
-        if (value == null)
-            throw new ArgumentNullException(nameof(value));
-
-        if (value is Enum enumtype)
-            return enumtype.GetDisplayName();
-        return string.Empty;
+        return value is Enum enumtype ? enumtype.GetDisplayName() : string.Empty;
     }
 
     public object? ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture)

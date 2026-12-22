@@ -26,7 +26,6 @@ using System.Net.Http;
 using YoutubeDLSharp;
 using YoutubeDLSharp.Options;
 using YoutubeDLSharp.Metadata;
-using Newtonsoft.Json;
 using System.Text;
 using System.Drawing;
 using FFMpegCore;
@@ -43,6 +42,14 @@ namespace OnionMedia.Core.Classes
 
 		public static readonly YoutubeClient youtube = new();
 
+		//yt-dlp looks up the deno JS runtime via PATH
+		static DownloaderMethods()
+		{
+			string binDir = pathProvider.ExternalBinariesDir.TrimEnd('/', '\\');
+			string path = Environment.GetEnvironmentVariable("PATH") ?? string.Empty;
+			Environment.SetEnvironmentVariable("PATH", binDir + Path.PathSeparator + path);
+		}
+
 		public static readonly YoutubeDL downloadClient = new(5)
 		{
 			FFmpegPath = pathProvider.FFmpegPath,
@@ -56,8 +63,48 @@ namespace OnionMedia.Core.Classes
 			HardwareEncoder.Nvidia_NVENC => $"-vcodec h264_nvenc {(formatData.VideoBitrate > 0 ? $"-b:v {formatData.VideoBitrate.ToString().Replace(',', '.') + 'k'}" : "-profile:v high -q:v 20 -preset:v slower")}",
 			HardwareEncoder.Intel_QSV => $"-vcodec h264_qsv {(formatData.VideoBitrate > 0 ? $"-b:v {formatData.VideoBitrate.ToString().Replace(',', '.') + 'k'}" : "-profile:v high -q:v 20 -preset:v slower")}",
 			HardwareEncoder.AMD_AMF => $"-vcodec h264_amf {(formatData.VideoBitrate > 0 ? $"-b:v {formatData.VideoBitrate.ToString().Replace(',', '.') + 'k'}" : "-profile:v high -q:v 20 -preset:v slower")}",
+			HardwareEncoder.Apple_VideoToolbox => $"-vcodec h264_videotoolbox {GetVideoToolboxParameters(formatData)}",
 			_ => string.Empty
 		};
+
+
+		// -q:v (quality based, resolution independent) is only supported by VideoToolbox on Apple Silicon.
+		// Intel Macs use the bitrate of the format or an estimate from resolution and framerate.
+		private static string GetVideoToolboxParameters(FormatData formatData)
+		{
+			if (System.Runtime.InteropServices.RuntimeInformation.ProcessArchitecture
+			    == System.Runtime.InteropServices.Architecture.Arm64)
+			{
+				return "-profile:v high -q:v 65";
+			}
+			
+			if (formatData.VideoBitrate > 0)
+			{
+				return $"-b:v {formatData.VideoBitrate.ToString().Replace(',', '.') + 'k'}";
+			}
+			
+			//TODO: Log when fallback is used
+			double width = formatData.Width ?? 1920;
+			double height = formatData.Height ?? 1080;
+			double fps = formatData.FrameRate ?? 30;
+
+			// Bits per pixel per frame
+			const double qualityFactor = 0.15;
+
+			double pixelsPerSecond = width * height * fps;
+
+			double bitrate = pixelsPerSecond * qualityFactor;
+
+			// Limit extreme values
+			int kbps = (int)Math.Clamp(
+				bitrate / 1000,
+				500,
+				100000
+			);
+
+			return $"-profile:v high -b:v {kbps}k";
+		}
+
 
 		public static async Task DownloadStreamAsync(StreamItemModel stream, bool getMP4, string customOutputDirectory = null)
 		{
@@ -537,12 +584,15 @@ namespace OnionMedia.Core.Classes
 			Engine ffmpeg = new(pathProvider.FFmpegPath);
 
 			var con = new ConversionOptions();
+			bool useVideoToolbox = false;
 			if (AppSettings.Instance.AutoConvertToH264AfterDownload)
 			{
 				if (AppSettings.Instance.UseHardwareAcceleratedEncoding)
 				{
+					useVideoToolbox = AppSettings.Instance.HardwareEncoder is HardwareEncoder.Apple_VideoToolbox;
 					con.VideoCodec = AppSettings.Instance.HardwareEncoder switch
 					{
+						HardwareEncoder.Apple_VideoToolbox => VideoCodec.Default,
 						HardwareEncoder.Intel_QSV => VideoCodec.h264_qsv,
 						HardwareEncoder.AMD_AMF => VideoCodec.h264_amf,
 						HardwareEncoder.Nvidia_NVENC => VideoCodec.h264_nvenc,
@@ -560,6 +610,8 @@ namespace OnionMedia.Core.Classes
 
 			StringBuilder extraArgs = new();
 			extraArgs.Append($"-ss {startTime}");
+			if (useVideoToolbox)
+				extraArgs.Append(" -c:v h264_videotoolbox");
 			if (endTime != default)
 				extraArgs.Append($" -to {endTime}");
 			if (resolution != default)
@@ -592,9 +644,11 @@ namespace OnionMedia.Core.Classes
 			await ffmpeg.ConvertAsync(input, output, con, cancellationToken);
 
 			//Fallback to software-encoding when hardware-encoding doen't work
-			if (error && con.VideoCodec is VideoCodec.h264_nvenc or VideoCodec.h264_qsv or VideoCodec.h264_amf && AppSettings.Instance.FallBackToSoftwareEncoding)
+			if (error && (useVideoToolbox || con.VideoCodec is VideoCodec.h264_nvenc or VideoCodec.h264_qsv or VideoCodec.h264_amf) && AppSettings.Instance.FallBackToSoftwareEncoding)
 			{
 				error = false;
+				if (useVideoToolbox)
+					con.ExtraArguments = con.ExtraArguments.Replace(" -c:v h264_videotoolbox", string.Empty);
 				con.VideoCodec = VideoCodec.libx264;
 				con.VideoBitRate = null;
 				await ffmpeg.ConvertAsync(input, output, con, cancellationToken);
@@ -654,7 +708,7 @@ namespace OnionMedia.Core.Classes
 			foreach (var line in output.Split('\n'))
 			{
 				cToken.ThrowIfCancellationRequested();
-				try { videos.Add(JsonConvert.DeserializeObject<SelectableVideo>(line.Trim())); }
+				try { videos.Add(SelectableVideo.FromYtDlpJson(line.Trim())); }
 				catch { continue; }
 			}
 

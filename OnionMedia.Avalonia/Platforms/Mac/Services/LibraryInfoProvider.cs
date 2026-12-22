@@ -19,7 +19,6 @@ public class LibraryInfoProvider : IDataCollectionProvider<LibraryInfo>
         new("Avalonia.Xaml.Behaviors", "Wiesław Šoltés", "MIT License", Path.Combine(pathProvider.LicensesDir, "mit-license"), "https://github.com/AvaloniaUI/Avalonia.Xaml.Behaviors"),
         new("AsyncImageLoader.Avalonia", "SKProCH", "MIT License", Path.Combine(pathProvider.LicensesDir, "mit-license"), "https://github.com/AvaloniaUtils/AsyncImageLoader.Avalonia", 2021),
         new("Avalonia.RangeSlider", "Dmitry Nizhebovsky", "MIT License", Path.Combine(pathProvider.LicensesDir, "mit-license"), "https://github.com/DmitryNizhebovsky/Avalonia.RangeSlider", 2022),
-        new("FluentAvalonia.ProgressRing", "ymg2006", "MIT License", Path.Combine(pathProvider.LicensesDir, "mit-license"), "https://github.com/ymg2006/FluentAvalonia.ProgressRing", 2022),
         new("FFmpeg", "FFmpeg 64-bit", "GNU GPL v3", Path.Combine(pathProvider.InstallPath, "ExternalBinaries", "ffmpeg+yt-dlp", "FFmpeg_LICENSE"), "https://github.com/FFmpeg/FFmpeg/"),
         new("yt-dlp", "yt-dlp", "Unlicense", Path.Combine(pathProvider.LicensesDir, "yt-dlp.txt"), "https://github.com/yt-dlp/yt-dlp"),
         new("CommunityToolkit", ".NET Foundation and Contributors", "MIT License", Path.Combine(pathProvider.LicensesDir, "mit-license"), "https://github.com/CommunityToolkit/WindowsCommunityToolkit"),
