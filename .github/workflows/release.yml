@@ -40,7 +40,7 @@ jobs:
       - name: Determine version
         id: version
         run: |
-          version="${{ github.event.inputs.version || (startsWith(github.ref, 'refs/tags/v') && github.ref_name) || '0.0.0-test' }}"
+          version="${{ github.event.inputs.version || (startsWith(github.ref, 'refs/tags/v') && github.ref_name) || '0.0.0.1' }}"
           version="${version#v}"
           echo "value=$version" >> "$GITHUB_OUTPUT"
       - name: Install Velopack CLI
@@ -103,7 +103,7 @@ jobs:
       - name: Determine version
         id: version
         run: |
-          version="${{ github.event.inputs.version || (startsWith(github.ref, 'refs/tags/v') && github.ref_name) || '0.0.0-test' }}"
+          version="${{ github.event.inputs.version || (startsWith(github.ref, 'refs/tags/v') && github.ref_name) || '0.0.0.1' }}"
           version="${version#v}"
           echo "value=$version" >> "$GITHUB_OUTPUT"
       - name: Install NativeAOT prerequisites
