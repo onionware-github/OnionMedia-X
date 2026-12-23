@@ -2,6 +2,7 @@ using System;
 using System.Net.Http;
 using System.Runtime.InteropServices;
 using System.Text.Json;
+using System.Threading;
 using System.Threading.Tasks;
 using OnionMedia.Avalonia;
 using OnionMedia.Core.Services;
