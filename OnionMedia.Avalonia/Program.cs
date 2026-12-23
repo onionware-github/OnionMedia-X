@@ -20,6 +20,8 @@ using DesktopNotifications.FreeDesktop;
 using Avalonia.Wayland;
 #endif
 
+using Velopack;
+
 namespace OnionMedia.Avalonia
 {
     internal class Program
@@ -30,6 +32,7 @@ namespace OnionMedia.Avalonia
         [STAThread]
         public static void Main(string[] args)
         {
+            VelopackApp.Build().Run();
             Ioc.Default.ConfigureServices(App.DefaultServiceProvider);
             IoC.Default.InitializeServices(App.DefaultServiceProvider);
             RegisterWindowsToastNotifications();

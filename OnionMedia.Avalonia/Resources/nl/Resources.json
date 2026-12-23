@@ -65,5 +65,9 @@
   "Sleep": "Slaapstand",
   "executeOnErrors.Content": "Zelfs uitvoeren als bewerkingen zijn mislukt",
   "shutdownFlyout.ActionButtonContent": "Toepassen",
-  "shutdownFlyout.Title": "Wanneer klaar:"
+  "shutdownFlyout.Title": "Wanneer klaar:",
+  "updateFlyout.Title": "Update beschikbaar",
+  "updateFlyout.Subtitle": "Versie {0} is beschikbaar.",
+  "updateFlyout.InstallAction": "Update installeren",
+  "updateFlyout.ReleaseAction": "Release openen"
 }

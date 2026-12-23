@@ -65,5 +65,9 @@
   "Sleep": "Sleep",
   "executeOnErrors.Content": "Run even on failed operations",
   "shutdownFlyout.ActionButtonContent": "Apply",
-  "shutdownFlyout.Title": "When done:"
+  "shutdownFlyout.Title": "When done:",
+  "updateFlyout.Title": "Update available",
+  "updateFlyout.Subtitle": "Version {0} is available.",
+  "updateFlyout.InstallAction": "Install update",
+  "updateFlyout.ReleaseAction": "Open release"
 }

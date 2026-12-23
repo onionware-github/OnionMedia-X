@@ -407,5 +407,7 @@ dist/
 
 # yt-dlp/deno are downloaded at release build time (Packaging/macOS/fetch-binaries.sh)
 OnionMedia.Avalonia/Platforms/Mac/Output/ExternalBinaries/ffmpeg+yt-dlp/binaries/
+OnionMedia.Avalonia/Platforms/Mac/Output-*/ExternalBinaries/ffmpeg+yt-dlp/binaries/yt-dlp
+OnionMedia.Avalonia/Platforms/Mac/Output-*/ExternalBinaries/ffmpeg+yt-dlp/binaries/deno
 # Downloaded at release build time (Packaging/Linux/fetch-binaries.sh)
 OnionMedia.Avalonia/Platforms/Linux/Output/ExternalBinaries/ffmpeg+yt-dlp/binaries/

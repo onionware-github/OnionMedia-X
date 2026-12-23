@@ -45,13 +45,28 @@
                 </controls:FANavigationView.HeaderTemplate>
                     <controls:FAFrame x:Name="shellFrame" />
                     <controls:FANavigationView.PaneFooter>
-                        <controls:FANavigationViewItem Tapped="ShutdownBtn_OnTap" IsVisible="{Binding !#shell.ShowHeaderPowerButton}">
-                            <controls:FANavigationViewItem.IconSource>
-                                <controls:FAFontIconSource FontFamily="{StaticResource SymbolThemeFontFamily}" Glyph="{Binding #shell.Glyph, Mode=OneWay}" Foreground="{Binding #shell.Brush, Mode=OneWay}"/>
-                            </controls:FANavigationViewItem.IconSource>
-                        </controls:FANavigationViewItem>
+                        <StackPanel Spacing="4">
+                            <controls:FANavigationViewItem x:Name="updateNavItem" Tapped="UpdateButton_OnTapped"
+                                                           IsVisible="{Binding #shell.UpdateAvailable, Mode=OneWay}"
+                                                           IconSource="Sync" />
+                            <controls:FANavigationViewItem Tapped="ShutdownBtn_OnTap" IsVisible="{Binding !#shell.ShowHeaderPowerButton}">
+                                <controls:FANavigationViewItem.IconSource>
+                                    <controls:FAFontIconSource FontFamily="{StaticResource SymbolThemeFontFamily}" Glyph="{Binding #shell.Glyph, Mode=OneWay}" Foreground="{Binding #shell.Brush, Mode=OneWay}"/>
+                                </controls:FANavigationViewItem.IconSource>
+                            </controls:FANavigationViewItem>
+                        </StackPanel>
                     </controls:FANavigationView.PaneFooter>
             </controls:FANavigationView>
+
+        <controls:FATeachingTip x:Name="updateFlyout"
+                                Target="{Binding #updateNavItem, Mode=OneTime}"
+                                Title="{res:Resource updateFlyout.Title}"
+                                Subtitle="{Binding #shell.UpdateVersionText, Mode=OneWay}"
+                                ActionButtonContent="{Binding #shell.UpdateActionButtonContent, Mode=OneWay}"
+                                IsOpen="{Binding #shell.UpdateTipIsOpen, Mode=TwoWay}"
+                                PreferredPlacement="TopRight"
+                                ActionButtonClick="UpdateFlyout_OnActionButtonClick"
+                                CloseButtonClick="UpdateFlyout_OnCloseButtonClick" />
         
         <controls:FATeachingTip x:Name="shutdownFlyout"
                               Title="{res:Resource shutdownFlyout.Title}"

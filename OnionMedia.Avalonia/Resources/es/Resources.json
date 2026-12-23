@@ -64,5 +64,9 @@
   "Sleep": "Suspendar",
   "executeOnErrors.Content": "Ejecutar incluso en operaciones fallidas",
   "shutdownFlyout.ActionButtonContent": "Aplicar",
-  "shutdownFlyout.Title": "Cuando esté hecho:"
+  "shutdownFlyout.Title": "Cuando esté hecho:",
+  "updateFlyout.Title": "Actualización disponible",
+  "updateFlyout.Subtitle": "La versión {0} está disponible.",
+  "updateFlyout.InstallAction": "Instalar actualización",
+  "updateFlyout.ReleaseAction": "Abrir lanzamiento"
 }

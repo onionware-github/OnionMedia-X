@@ -10,6 +10,7 @@ using Avalonia.Interactivity;
 using Avalonia.Markup.Xaml;
 using Avalonia.Media;
 using Avalonia.Styling;
+using Avalonia.VisualTree;
 using CommunityToolkit.Mvvm.ComponentModel;
 using FluentAvalonia.Core;
 using FluentAvalonia.UI.Controls;
@@ -33,9 +34,14 @@ public partial class ShellPage : UserControl, INotifyPropertyChanged
     private IBrush _brush;
     
     private bool _shutdownTipIsOpen;
+    private bool _updateTipIsOpen;
+    private bool _updateAvailable;
     private bool _showHeaderPowerBtn;
     private bool _executeOnError;
     private PCPowerOption _powerOption;
+    private string _updateVersionText = string.Empty;
+    private string _updateActionButtonContent = string.Empty;
+    private readonly ISoftwareUpdateService? _softwareUpdateService;
 
     public event PropertyChangedEventHandler PropertyChanged;
     
@@ -43,6 +49,30 @@ public partial class ShellPage : UserControl, INotifyPropertyChanged
     {
         get { return _shutdownTipIsOpen; }
         set { SetProperty(ref _shutdownTipIsOpen, value); }
+    }
+
+    public bool UpdateTipIsOpen
+    {
+        get { return _updateTipIsOpen; }
+        set { SetProperty(ref _updateTipIsOpen, value); }
+    }
+
+    public bool UpdateAvailable
+    {
+        get { return _updateAvailable; }
+        set { SetProperty(ref _updateAvailable, value); }
+    }
+
+    public string UpdateVersionText
+    {
+        get { return _updateVersionText; }
+        set { SetProperty(ref _updateVersionText, value); }
+    }
+
+    public string UpdateActionButtonContent
+    {
+        get { return _updateActionButtonContent; }
+        set { SetProperty(ref _updateActionButtonContent, value); }
     }
 
     public bool ShowHeaderPowerButton
@@ -81,6 +111,8 @@ public partial class ShellPage : UserControl, INotifyPropertyChanged
     public ShellPage()
     {
         InitializeComponent();
+        _softwareUpdateService = App.DefaultServiceProvider.GetService<ISoftwareUpdateService>();
+        AttachedToVisualTree += ShellPage_OnAttachedToVisualTree;
         var settings = AppSettings.Instance;
         PcPowerService = App.DefaultServiceProvider.GetService<IPCPower>();;
         MediaViewModel = App.DefaultServiceProvider.GetService<MediaViewModel>();;
@@ -103,6 +135,54 @@ public partial class ShellPage : UserControl, INotifyPropertyChanged
     private void InitializeComponent()
     {
         AvaloniaXamlLoader.Load(this);
+    }
+
+    private async void ShellPage_OnAttachedToVisualTree(object? sender, VisualTreeAttachmentEventArgs e)
+    {
+        AttachedToVisualTree -= ShellPage_OnAttachedToVisualTree;
+        if (_softwareUpdateService is null)
+            return;
+
+        try
+        {
+            if (!await _softwareUpdateService.CheckForUpdateAsync() || _softwareUpdateService.LatestVersion is not { } latestVersion)
+                return;
+
+            var resources = App.DefaultServiceProvider.JsonStringResourceService;
+            UpdateVersionText = resources.GetLocalized("updateFlyout.Subtitle", "Resources")
+                .Replace("{0}", latestVersion.ToString());
+            UpdateActionButtonContent = resources.GetLocalized(
+                _softwareUpdateService.SupportsInternalUpdating
+                    ? "updateFlyout.InstallAction"
+                    : "updateFlyout.ReleaseAction",
+                "Resources");
+            UpdateAvailable = true;
+            UpdateTipIsOpen = true;
+        }
+        catch (Exception ex)
+        {
+            Debug.WriteLine($"Failed to check for software updates: {ex}");
+        }
+    }
+
+    private void UpdateButton_OnTapped(object? sender, TappedEventArgs e) => UpdateTipIsOpen = true;
+
+    private void UpdateFlyout_OnCloseButtonClick(FATeachingTip sender, EventArgs args) => UpdateTipIsOpen = false;
+
+    private async void UpdateFlyout_OnActionButtonClick(FATeachingTip sender, EventArgs args)
+    {
+        UpdateTipIsOpen = false;
+        if (_softwareUpdateService is null)
+            return;
+
+        try
+        {
+            await _softwareUpdateService.StartUpdateProcessAsync();
+        }
+        catch (Exception ex)
+        {
+            Debug.WriteLine($"Failed to start software update: {ex}");
+        }
     }
 
     public void OpenSettings() => navView.SelectedItem = navView.SettingsItem;

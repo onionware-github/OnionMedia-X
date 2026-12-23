@@ -27,7 +27,12 @@ namespace OnionMedia.Avalonia
     public sealed partial class App : Application
     {
         public static MainWindow MainWindow { get; private set; }
-        public static readonly SoftwareVersion Version = new(2, 0, 0, 2);
+        private static readonly Version AssemblyVersion = typeof(App).Assembly.GetName().Version ?? new(0,0,0,0);
+        public static readonly SoftwareVersion Version = new(
+            (ushort)AssemblyVersion.Major,
+            (ushort)AssemblyVersion.Minor,
+            (ushort)Math.Max(AssemblyVersion.Build, 0),
+            (ushort)Math.Max(AssemblyVersion.Revision, 0));
 
         internal static readonly ServiceProvider DefaultServiceProvider = new();
 

@@ -65,5 +65,9 @@
   "Sleep": "Energie sparen",
   "executeOnErrors.Content": "Auch bei fehlgeschlagenen Vorgängen ausführen",
   "shutdownFlyout.ActionButtonContent": "Übernehmen",
-  "shutdownFlyout.Title": "Wenn fertig:"
+  "shutdownFlyout.Title": "Wenn fertig:",
+  "updateFlyout.Title": "Update verfügbar",
+  "updateFlyout.Subtitle": "Version {0} ist verfügbar.",
+  "updateFlyout.InstallAction": "Installieren",
+  "updateFlyout.ReleaseAction": "Release öffnen"
 }
