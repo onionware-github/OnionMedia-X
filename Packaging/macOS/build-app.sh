@@ -33,6 +33,12 @@ for size in 16 32 128 256 512; do
 done
 iconutil -c icns "$ICONSET" -o "$APP/Contents/Resources/OnionMedia.icns"
 
+VELOPACK_INPUT_DIR="$OUT/velopack-input"
+VELOPACK_INPUT_ZIP="$VELOPACK_INPUT_DIR/OnionMedia-X-$VERSION-macos-$ARCH-velopack-input.zip"
+mkdir -p "$VELOPACK_INPUT_DIR"
+rm -f "$VELOPACK_INPUT_ZIP"
+ditto -c -k --keepParent "$APP" "$VELOPACK_INPUT_ZIP"
+
 codesign --force --deep --sign "${MACOS_SIGN_IDENTITY:--}" "$APP"
 
 ZIP="$OUT/OnionMedia-X-$VERSION-macos-$ARCH.zip"
