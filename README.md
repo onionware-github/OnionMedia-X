@@ -1,9 +1,9 @@
-# OnionMedia X - The Free Media Converter and Downloader
-<a href="https://github.com/onionware-github/OnionMedia/blob/main/images/icon.svg">
-  <img src="https://github.com/onionware-github/OnionMedia/blob/main/images/icon.svg" width="275"/>
+# OnionMedia X - The Free Media Converter
+<a href="https://github.com/onionware-github/OnionMedia-X/blob/main/OnionMedia.Avalonia/Assets/OnionMedia_Icon_New.svg">
+  <img src="https://github.com/onionware-github/OnionMedia-X/blob/main/OnionMedia.Avalonia/Assets/OnionMedia_Icon_New.svg" width="275"/>
 </a>
-
-Converts and downloads videos and music quickly and easily.
+<br/><br/>
+Converts videos and audio files quickly and easily.
 
 [Overview](#overview) • [Features](#features) • [Download](#download-and-installing) • [Releases](https://github.com/onionware-github/OnionMedia-X/releases/) • [Discord](https://discord.gg/3ahqCzQxs8) • [Info](#info)
 
@@ -16,8 +16,7 @@ It offers a simple and adaptive user experience and let you choose your own appl
 So it fits perfectly into your system as an almost native app.
 
 ![Screenshot showing the Downloader-Page](https://github.com/onionware-github/OnionMedia-X/blob/main/screenshots/ubuntu/downloaderpage_dark.png?raw=true)
-Download multiple videos and audios at the same time from many platforms with just a click.
-OnionMedia delivers a built-in Searchbar for Youtube, functions to recode your downloaded videos to the H.264 codec after download and lets you get shortened videos if you want.
+Download multiple media files at the same time from many platforms with just a click.
 
 ## Features
 
@@ -25,15 +24,13 @@ OnionMedia delivers a built-in Searchbar for Youtube, functions to recode your d
   - Recode to other video and audio codecs.
   - Hardware-Accelerated-Encoding for video files.
   - Change resolution, aspect ratio, bitrates and frames per second.
-  - Short the file and get only a part instead of the full content.
+  - Trim the file and get only a part instead of the full content.
   - Edit the Tags from files (e.g. Title, Author, Album...)
 
 - #### Downloading files
   - Supports many platforms
-  - Search videos or add them directly with an URL.
-  - Add multiple videos to the queue and download them at the same time.
-  - Lets you select a resolution to download the video, or download only the audio of the file.
-  - Recode the video after download directly to H.264
+  - Add multiple files to the queue and download them at the same time.
+  - Recode videos after download directly to H.264
 
 - #### Other
   - Customizable theme and accent color
@@ -51,28 +48,15 @@ OnionMedia delivers a built-in Searchbar for Youtube, functions to recode your d
 
 ## Info
 Copyright © Jaden Phil Nebel
-###### OnionMedia is Free Software and is based on the awesome tools ffmpeg and yt-dlp for converting and downloading files.
-
-<a href="https://ffmpeg.org/">
-  <img src="https://github.com/onionware-github/OnionMedia/blob/main/images/ffmpeg.svg" width="250" valign="middle" margin-right="10"/>
-</a>
-
-
-<a href="https://github.com/yt-dlp/yt-dlp">
-  <img src="https://github.com/onionware-github/OnionMedia/blob/main/images/yt-dlp.svg" width="250" height="65" valign="bottom" margin-left="10"/>
-</a>
-
 
 ## More information
 You still have open questions? [Join our Discord Server](https://discord.gg/3ahqCzQxs8)
-
-
 
 Build:
 1. Download ffmpeg+ffprobe (GPL version with libx264) for your target system and paste the files in the correct folder to replace the placeholder files:
 (Windows: OnionMedia.Avalonia/Platforms/Windows/Output/ExternalBinaries/binaries/ffmpeg+yt-dlp/)
 (Linux: OnionMedia.Avalonia/Platforms/Linux/Output/ExternalBinaries/binaries/ffmpeg+yt-dlp/)
-Download from gyan.dev or Btbn, be sure to use the gpl/full versions. Current ffmpeg version: 6.0
+Download from gyan.dev or Btbn, be sure to use the gpl/full versions for all codecs.
 
 Gyan.dev: https://www.gyan.dev/ffmpeg/builds/#git-master-builds
 
@@ -84,4 +68,4 @@ Btbn: https://github.com/BtbN/FFmpeg-Builds/releases
 
     b) You also have to install "nscd", which is used for video trimming on downloads. Install it on your system, e.g. with ``sudo apt-get install nscd``
 
-3. Install dotnet-sdk-7.0 and run ``dotnet run`` in the "OnionMedia.Avalonia" folder
+3. Install dotnet sdk and run ``dotnet run`` in the "OnionMedia.Avalonia" folder
